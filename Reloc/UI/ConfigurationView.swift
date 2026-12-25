@@ -13,6 +13,7 @@ struct ConfigurationView: View {
     @State private var updateCheckMessage: String?
     @State private var latestReleaseURL: URL?
     @State private var showUsageGuide = false
+    @State private var showRunningLoopSheet = false
     @AppStorage("reloc.startupNoticeConfirmedV1") private var startupNoticeConfirmed = false
     @State private var copiedCoordinate = false
 
@@ -469,6 +470,35 @@ struct ConfigurationView: View {
                 }
 
                 Section {
+                    Button {
+                        showRunningLoopSheet = true
+                    } label: {
+                        HStack(spacing: 10) {
+                            Label {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text("跑步环线")
+                                        .foregroundStyle(.primary)
+                                    Text("以当前选点为中心生成闭合环线，保存为路线")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            } icon: {
+                                SettingsIconBadge(systemName: "figure.run.circle.fill", color: RelocTheme.emerald)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.forward")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }
+                    .tint(.primary)
+                } header: {
+                    Text("wloc 功能")
+                } footer: {
+                    Text("固定点、路线、环线、摇杆都走虚拟外设注入，不配对、不开隧道。")
+                }
+
+                Section {
                     HStack(spacing: 10) {
                         Label {
                             Text(L10n.tr("settings.about.version"))
@@ -612,6 +642,9 @@ struct ConfigurationView: View {
             }
             .sheet(isPresented: $showUsageGuide) {
                 UsageGuideView()
+            }
+            .sheet(isPresented: $showRunningLoopSheet) {
+                WlocRunningLoopSheet(viewModel: viewModel)
             }
             .confirmationDialog(
                 L10n.tr("settings.mfi.remove.confirm.title"),
