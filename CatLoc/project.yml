@@ -1,0 +1,82 @@
+name: CatLoc
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    SUPPORTS_MACCATALYST: NO
+    EXCLUDED_ARCHS[sdk=iphonesimulator*]: x86_64
+targets:
+  CatLoc:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - path: Resources/MFi
+        type: folder
+        buildPhase: resources
+      - path: Resources/Assets.xcassets
+        optional: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.relocnext.ios
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) CATLOC_DIRECT_ACCESSORY"
+        GCC_PREPROCESSOR_DEFINITIONS: "$(inherited) CATLOC_DIRECT_ACCESSORY=1"
+        INFOPLIST_FILE: Resources/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Resources/CatLoc.entitlements
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/Accessory/ObjC/Reloc-Bridging-Header.h
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_INCLUDE_PATHS[sdk=iphoneos*]: "$(PROJECT_DIR)/Vendor/idevice"
+        LIBRARY_SEARCH_PATHS[sdk=iphoneos*]: "$(inherited) $(PROJECT_DIR)/Vendor/idevice"
+        OTHER_LDFLAGS[sdk=iphoneos*]: "$(inherited) -lidevice_ffi -lc++ -lz"
+    dependencies:
+      - target: CatLocTunnel
+        embed: true
+      - framework: Vendor/RelocDeviceBridge.xcframework
+        embed: false
+      - sdk: Security.framework
+      - sdk: NetworkExtension.framework
+      - sdk: MapKit.framework
+      - sdk: CoreLocation.framework
+      - sdk: AVFoundation.framework
+      - sdk: AVKit.framework
+      - sdk: AppIntents.framework
+  CatLocTunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Tunnel
+        excludes:
+          - Info.plist
+    info:
+      path: Tunnel/Info.plist
+      properties:
+        CFBundleDisplayName: CatLoc 隧道
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).PacketTunnelProvider"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.relocnext.ios.CatLocTunnel
+        CODE_SIGN_ENTITLEMENTS: Tunnel/Tunnel.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SWIFT_OBJC_BRIDGING_HEADER: WLocMitm/WlocMitm-Bridging-Header.h
+        HEADER_SEARCH_PATHS: "$(SRCROOT)/WLocMitm/include"
+        OTHER_LDFLAGS[sdk=iphoneos*]: "$(inherited) $(PROJECT_DIR)/WLocMitm/libwloc_mitm.a"
+    dependencies:
+      - sdk: NetworkExtension.framework
+schemes:
+  CatLoc:
+    build:
+      targets:
+        CatLoc: all
+    run:
+      config: Debug

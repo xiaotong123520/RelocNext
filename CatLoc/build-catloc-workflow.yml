@@ -1,0 +1,36 @@
+name: Build CatLoc IPA
+on:
+  workflow_dispatch:
+  push:
+    paths: ['CatLoc/**', '.github/workflows/build-catloc.yml']
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch binaries from upstream CatLoc
+        run: |
+          git clone --depth 1 https://github.com/iiranlin/CatLoc /tmp/catloc-up
+          cp /tmp/catloc-up/Vendor/idevice/libidevice_ffi.a CatLoc/Vendor/idevice/
+          cp /tmp/catloc-up/WLocMitm/libwloc_mitm.a CatLoc/WLocMitm/
+          cp /tmp/catloc-up/Vendor/RelocDeviceBridge.xcframework/ios-arm64/libreloc_device_bridge.a CatLoc/Vendor/RelocDeviceBridge.xcframework/ios-arm64/
+          cp /tmp/catloc-up/Vendor/RelocDeviceBridge.xcframework/ios-arm64-simulator/libreloc_device_bridge.a CatLoc/Vendor/RelocDeviceBridge.xcframework/ios-arm64-simulator/
+          cp /tmp/catloc-up/Resources/Assets.xcassets/AppIcon.appiconset/CatLoc.png CatLoc/Resources/Assets.xcassets/AppIcon.appiconset/ || true
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: CatLoc
+        run: xcodegen generate
+      - name: Build unsigned
+        working-directory: CatLoc
+        run: |
+          xcodebuild -project CatLoc.xcodeproj -scheme CatLoc -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R CatLoc/build/Build/Products/Release-iphoneos/CatLoc.app Payload/
+          zip -qry CatLoc-dev.relocnext.ios.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CatLoc-ipa
+          path: CatLoc-dev.relocnext.ios.ipa
