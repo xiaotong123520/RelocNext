@@ -21,7 +21,7 @@ jobs:
           cp /tmp/up/WLocMitm/libwloc_mitm.a CatLoc/WLocMitm/
           cp /tmp/up/Vendor/RelocDeviceBridge.xcframework/ios-arm64/libreloc_device_bridge.a CatLoc/Vendor/RelocDeviceBridge.xcframework/ios-arm64/
           cp /tmp/up/Vendor/RelocDeviceBridge.xcframework/ios-arm64-simulator/libreloc_device_bridge.a CatLoc/Vendor/RelocDeviceBridge.xcframework/ios-arm64-simulator/
-          cp /tmp/up/Resources/Assets.xcassets/AppIcon.appiconset/CatLoc.png CatLoc/Resources/Assets.xcassets/AppIcon.appiconset/
+          # Keep repo CatLoc.png (user icon); do not overwrite from upstream
 
       - name: Install XcodeGen
         run: brew install xcodegen
