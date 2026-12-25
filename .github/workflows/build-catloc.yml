@@ -14,6 +14,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Fetch binaries
+        run: |
+          git clone --depth 1 https://github.com/iiranlin/CatLoc /tmp/up
+          cp /tmp/up/Vendor/idevice/libidevice_ffi.a CatLoc/Vendor/idevice/
+          cp /tmp/up/WLocMitm/libwloc_mitm.a CatLoc/WLocMitm/
+          cp /tmp/up/Vendor/RelocDeviceBridge.xcframework/ios-arm64/libreloc_device_bridge.a CatLoc/Vendor/RelocDeviceBridge.xcframework/ios-arm64/
+          cp /tmp/up/Vendor/RelocDeviceBridge.xcframework/ios-arm64-simulator/libreloc_device_bridge.a CatLoc/Vendor/RelocDeviceBridge.xcframework/ios-arm64-simulator/
+          cp /tmp/up/Resources/Assets.xcassets/AppIcon.appiconset/CatLoc.png CatLoc/Resources/Assets.xcassets/AppIcon.appiconset/
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
