@@ -222,7 +222,9 @@ public final class BackgroundKeepAlive: NSObject, CLLocationManagerDelegate {
         guard isActive, locationSubscriptionActive else {
             if !enabled {
                 locationManager.showsBackgroundLocationIndicator = false
-                invalidateBackgroundActivitySession()
+                if !shouldHoldBackgroundActivitySession {
+                    invalidateBackgroundActivitySession()
+                }
             }
             return
         }
@@ -230,7 +232,11 @@ public final class BackgroundKeepAlive: NSObject, CLLocationManagerDelegate {
         if enabled {
             startBackgroundActivitySessionIfAvailable()
         } else {
-            invalidateBackgroundActivitySession()
+            if shouldHoldBackgroundActivitySession {
+                startBackgroundActivitySessionIfAvailable()
+            } else {
+                invalidateBackgroundActivitySession()
+            }
             let status = locationManager.authorizationStatus
             if status == .authorizedAlways || status == .authorizedWhenInUse {
                 locationManager.allowsBackgroundLocationUpdates = true
@@ -245,8 +251,15 @@ public final class BackgroundKeepAlive: NSObject, CLLocationManagerDelegate {
 
     // MARK: - Background Location Keep-Alive
 
+    /// Only Always-authorized sessions may drop the background activity session
+    /// when the indicator is hidden; WhenInUse must keep holding it or iOS can
+    /// suspend the app in the background and the injected fix snaps back.
+    private var shouldHoldBackgroundActivitySession: Bool {
+        showsBackgroundIndicator || locationManager.authorizationStatus != .authorizedAlways
+    }
+
     private func startBackgroundActivitySessionIfAvailable() {
-        guard showsBackgroundIndicator else {
+        guard shouldHoldBackgroundActivitySession else {
             invalidateBackgroundActivitySession()
             return
         }

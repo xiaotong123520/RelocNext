@@ -9,8 +9,8 @@
     <a href="./README.md">中文</a> · <a href="./README_en.md">English</a> · <strong>日本語</strong> · <a href="./README_ar.md">العربية</a>
   </p>
   <p>
-    <a href="#更新終了のお知らせ"><img src="https://img.shields.io/badge/Status-Discontinued-6E7781?style=flat-square" height="20" /></a>
-    <a href="#対応環境"><img src="https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%2016.0%2B-0A84FF?style=flat-square" height="20" /></a>
+    <a href="#更新終了のお知らせ"><img src="https://img.shields.io/badge/Status-Maintained-2EA043?style=flat-square" height="20" /></a>
+    <a href="#対応環境"><img src="https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%2016.0%E2%80%9327.3.1-0A84FF?style=flat-square" height="20" /></a>
     <a href="#ソースからビルド"><img src="https://img.shields.io/badge/Stack-Swift%20%7C%20ObjC-F05138?style=flat-square" height="20" /></a>
     <a href="#免責事項とライセンス"><img src="https://img.shields.io/badge/License-AGPL--3.0-red?style=flat-square" height="20" /></a>
   </p>
@@ -69,8 +69,8 @@
 
 | デバイス / OS | 対応状況 | 備考 |
 | :--- | :---: | :--- |
-| **iPhone · iOS 16.0+** | 対応 | iOS 16.0 以降の非脱獄実機にて動作確認済み |
-| **iPad · iPadOS 16.0+** | 対応 | iPadOS 16.0 以降の Wi-Fi / Cellular モデル実機にて動作確認済み |
+| **iPhone · iOS 16.0–27.3.1** | 対応 | iOS 16.0 以降の非脱獄実機にて動作確認済み |
+| **iPad · iPadOS 16.0–27.3.1** | 対応 | iPadOS 16.0 以降の Wi-Fi / Cellular モデル実機にて動作確認済み |
 
 > オンデバイス仮想アクセサリ通信路のシステム認証を通過するには、有効な **MFi-v3** 認証情報が必要です。
 
@@ -304,7 +304,7 @@ Reloc の仮想アクセサリ通信路はアプリプロセス内で動作す�
 <details>
 <summary><strong>13. iOS 15 や脱獄／TrollStore 端末には対応していますか？</strong></summary>
 
-Reloc の最低要件は **iOS / iPadOS 16.0+** です。必要なシステム API や SwiftUI / AppIntents 機能が存在しないため iOS 15 には対応していません（iOS 15 脱獄・TrollStore 環境では専用のシステムレベル位置偽装ツールをご利用ください）。
+Reloc の最低要件は **iOS / iPadOS 16.0–27.3.1** です。必要なシステム API や SwiftUI / AppIntents 機能が存在しないため iOS 15 には対応していません（iOS 15 脱獄・TrollStore 環境では専用のシステムレベル位置偽装ツールをご利用ください）。
 </details>
 
 <details>

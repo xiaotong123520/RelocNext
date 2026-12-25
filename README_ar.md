@@ -10,7 +10,7 @@
   </p>
   <p>
     <a href="#إشعار-توقف-التحديثات"><img src="https://img.shields.io/badge/الحالة-متوقف%20عن%20التحديث-6E7781?style=flat-square" height="20" /></a>
-    <a href="#توافق-النظام"><img src="https://img.shields.io/badge/المنصة-iOS%20%7C%20iPadOS%2016.0%2B-0A84FF?style=flat-square" height="20" /></a>
+    <a href="#توافق-النظام"><img src="https://img.shields.io/badge/المنصة-iOS%20%7C%20iPadOS%2016.0%E2%80%9327.3.1-0A84FF?style=flat-square" height="20" /></a>
     <a href="#البناء-من-المصدر"><img src="https://img.shields.io/badge/التقنية-Swift%20%7C%20ObjC-F05138?style=flat-square" height="20" /></a>
     <a href="#إخلاء-المسؤولية-والترخيص"><img src="https://img.shields.io/badge/الترخيص-AGPL--3.0-red?style=flat-square" height="20" /></a>
   </p>
@@ -69,8 +69,8 @@
 
 | الجهاز / النظام | الحالة | ملاحظات |
 | :--- | :---: | :--- |
-| **iPhone · iOS 16.0+** | ✅ مدعوم | تم الاختبار على أجهزة حقيقية غير مكسورة بنظام iOS 16.0 وما فوق |
-| **iPad · iPadOS 16.0+** | ✅ مدعوم | تم الاختبار على أجهزة حقيقية بنظام iPadOS 16.0 وما فوق، يدعم iPad بـ Wi-Fi والخلوي |
+| **iPhone · iOS 16.0–27.3.1** | ✅ مدعوم | تم الاختبار على أجهزة حقيقية غير مكسورة بنظام iOS 16.0 وما فوق |
+| **iPad · iPadOS 16.0–27.3.1** | ✅ مدعوم | تم الاختبار على أجهزة حقيقية بنظام iPadOS 16.0 وما فوق، يدعم iPad بـ Wi-Fi والخلوي |
 
 > تستلزم قناة الإكسسوار الافتراضية الأصيلة اعتمادات **MFi-v3** صالحة لاجتياز مصادقة النظام.
 

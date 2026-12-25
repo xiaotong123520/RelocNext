@@ -115,6 +115,7 @@ public final class RelocViewModel: ObservableObject {
     // MARK: - Favorites, Recents (30), Saved Routes, & Recovery
     @Published public var favorites: [FavoriteLocation] = []
     @Published public var recents: [RecentLocation] = []
+    @Published public private(set) var recentSearchQueries: [String] = []
     @Published public var savedRoutes: [SavedRoute] = []
     @Published public var interruptedSession: InterruptedSessionRecord?
 
@@ -409,6 +410,7 @@ public final class RelocViewModel: ObservableObject {
         self.joystickSpeedMps = store.joystickSpeedMps
         self.favorites = store.loadFavorites()
         self.recents = store.loadRecents()
+        self.recentSearchQueries = store.loadRecentSearches()
         self.savedRoutes = store.loadSavedRoutes()
         self.interruptedSession = store.loadInterruptedSession()
         self.locationAuthorizationStatus = coreLocation.authorizationStatus
@@ -1344,6 +1346,7 @@ public final class RelocViewModel: ObservableObject {
         copy.createdAt = Date()
         savedRoutes.insert(copy, at: 0)
         store.saveSavedRoutes(savedRoutes)
+        RelocAppShortcuts.updateAppShortcutParameters()
     }
 
     public func duplicateFavorite(_ favorite: FavoriteLocation) {
@@ -1352,6 +1355,7 @@ public final class RelocViewModel: ObservableObject {
         copy.name = favorite.name + " (2)"
         favorites.insert(copy, at: 0)
         store.saveFavorites(favorites)
+        RelocAppShortcuts.updateAppShortcutParameters()
     }
 
     /// Multi-format coordinate text for sharing (WGS-84 / GCJ-02 / lon-lat / DMS / geo URI).
@@ -1666,7 +1670,7 @@ public final class RelocViewModel: ObservableObject {
         resetDeadReckoningTracker()
         needsLocationServiceRefresh = false
         lastAutoReconnectAt = 0
-        session?.notifyLocationUpdated(resetKalman: wasConfirmed, burstSeconds: 10.0)
+        session?.notifyLocationUpdated(resetKalman: false, burstSeconds: 12.0)
         recordRecent(name: selectedPlaceName, subtitle: selectedPlaceAddress, location: targetLocation)
         persistRecoveryRecord()
         if snapshot.isRunning {
@@ -2109,7 +2113,7 @@ public final class RelocViewModel: ObservableObject {
         }
         recordRecent(name: selectedPlaceName,
                      subtitle: RouteGeometry.formatDistance(plannedRouteDistanceMeters),
-                     location: startLoc)
+                     location: startLoc, kind: .route)
         isRouteSessionActive = true
         isJoystickSessionActive = false
         joystickProgress = nil
@@ -2146,7 +2150,7 @@ public final class RelocViewModel: ObservableObject {
         joystickCruiseLocked = false
         joystickProgress = driver.initialProgress()
         pendingBackgroundJoystickProgress = nil
-        recordRecent(name: selectedPlaceName, subtitle: selectedPlaceAddress, location: targetLocation)
+        recordRecent(name: selectedPlaceName, subtitle: selectedPlaceAddress, location: targetLocation, kind: .joystick)
         persistRecoveryRecord()
         startSessionInternal(
             mode: .send,
@@ -2178,6 +2182,14 @@ public final class RelocViewModel: ObservableObject {
         durationOverrideSeconds: TimeInterval? = nil
     ) {
         guard !snapshot.isRunning else { return }
+        if Self.isVirtualAccessoryBlockedByOS {
+            alertMessage = L10n.tr("error.os_unsupported")
+            isRouteSessionActive = false
+            trajectoryProgress = nil
+            isJoystickSessionActive = false
+            joystickProgress = nil
+            return
+        }
         guard let mfiSigner else {
             alertMessage = L10n.tr("error.mfi_unavailable")
             isRouteSessionActive = false
@@ -3135,6 +3147,7 @@ public final class RelocViewModel: ObservableObject {
         let candidates = [
             "App-Prefs:root=Privacy&path=LOCATION",
             "prefs:root=Privacy&path=LOCATION",
+            "settings-navigation://com.apple.Settings.PrivacyAndSecurity/LOCATION",
             UIApplication.openSettingsURLString,
         ]
         openFirstSupportedURL(candidates)
@@ -3282,7 +3295,7 @@ public final class RelocViewModel: ObservableObject {
         RelocAppShortcuts.updateAppShortcutParameters()
     }
 
-    public func recordRecent(name: String, subtitle: String?, location: TargetLocation) {
+    public func recordRecent(name: String, subtitle: String?, location: TargetLocation, kind: RecentSimulationKind = .fixed) {
         recents.removeAll {
             abs($0.latitude - location.latitude) < 1e-4 && abs($0.longitude - location.longitude) < 1e-4
         }
@@ -3292,7 +3305,8 @@ public final class RelocViewModel: ObservableObject {
                 subtitle: subtitle,
                 latitude: location.latitude,
                 longitude: location.longitude,
-                altitude: location.altitude
+                altitude: location.altitude,
+                kind: kind
             ),
             at: 0
         )
@@ -3310,6 +3324,42 @@ public final class RelocViewModel: ObservableObject {
     public func clearRecents() {
         recents.removeAll()
         store.saveRecents([])
+    }
+
+    public func recordSearchQuery(_ query: String) {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        recentSearchQueries.removeAll { $0.caseInsensitiveCompare(trimmed) == .orderedSame }
+        recentSearchQueries.insert(trimmed, at: 0)
+        recentSearchQueries = Array(recentSearchQueries.prefix(12))
+        store.saveRecentSearches(recentSearchQueries)
+    }
+
+    public func clearSearchQueries() {
+        recentSearchQueries = []
+        store.saveRecentSearches([])
+    }
+
+    /// Replaces an existing route waypoint with a searched coordinate (WGS-84).
+    public func replaceRouteWaypointWGS(at index: Int, point: RoutePoint, name: String) {
+        guard !isRouteSessionActive, routeWaypoints.indices.contains(index) else { return }
+        routeWaypoints[index] = RouteWaypoint(
+            name: name, latitude: point.latitude, longitude: point.longitude, altitude: point.altitude
+        )
+        routeStartProgress = 0.0
+        if routeWaypoints.count >= 2 {
+            replanCurrentRoute()
+        } else {
+            plannedRoutePoints = [point]
+            plannedRouteDistanceMeters = 0
+        }
+    }
+
+    /// iOS 27.4+ hard-blocks the virtual accessory transport for apps without
+    /// Apple's private entitlement; no in-app workaround exists.
+    public static var isVirtualAccessoryBlockedByOS: Bool {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return v.majorVersion > 27 || (v.majorVersion == 27 && v.minorVersion >= 4)
     }
 
     public func clearLogs() {
@@ -3467,7 +3517,7 @@ public final class RelocViewModel: ObservableObject {
             }
             return
         }
-        guard url.scheme?.lowercased() == "reloc" else { return }
+        guard ["reloc", "relocnext", "ireloc"].contains(url.scheme?.lowercased() ?? "") else { return }
         let action = (url.host ?? "").lowercased()
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         let queryItems = components?.queryItems ?? []

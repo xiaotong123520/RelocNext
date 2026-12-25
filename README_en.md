@@ -9,8 +9,8 @@
     <a href="./README.md">中文</a> · <strong>English</strong> · <a href="./README_ja.md">日本語</a> · <a href="./README_ar.md">العربية</a>
   </p>
   <p>
-    <a href="#project-status"><img src="https://img.shields.io/badge/Status-Discontinued-6E7781?style=flat-square" height="20" /></a>
-    <a href="#system-compatibility"><img src="https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%2016.0%2B-0A84FF?style=flat-square" height="20" /></a>
+    <a href="#project-status"><img src="https://img.shields.io/badge/Status-Maintained-2EA043?style=flat-square" height="20" /></a>
+    <a href="#system-compatibility"><img src="https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%2016.0%E2%80%9327.3.1-0A84FF?style=flat-square" height="20" /></a>
     <a href="#building-from-source"><img src="https://img.shields.io/badge/Stack-Swift%20%7C%20ObjC-F05138?style=flat-square" height="20" /></a>
     <a href="#disclaimer--license"><img src="https://img.shields.io/badge/License-AGPL--3.0-red?style=flat-square" height="20" /></a>
   </p>
@@ -69,8 +69,8 @@ Common standalone, non-jailbreak iOS location tools fall into three main technic
 
 | Device / OS | Status | Notes |
 | :--- | :---: | :--- |
-| **iPhone · iOS 16.0+** | Supported | Verified on non-jailbroken physical devices running iOS 16.0 and later |
-| **iPad · iPadOS 16.0+** | Supported | Verified on physical Wi-Fi and Cellular iPads running iPadOS 16.0 and later |
+| **iPhone · iOS 16.0–27.3.1** | Supported | Verified on non-jailbroken physical devices running iOS 16.0 and later |
+| **iPad · iPadOS 16.0–27.3.1** | Supported | Verified on physical Wi-Fi and Cellular iPads running iPadOS 16.0 and later |
 
 > The local virtual accessory channel requires valid **MFi-v3** credentials to pass system accessory authentication.
 
@@ -304,7 +304,7 @@ Downloading `.ipa` files from GitHub Releases directly through **iOS Safari** in
 <details>
 <summary><strong>13. Are iOS 15 or jailbroken / TrollStore devices supported?</strong></summary>
 
-Reloc requires **iOS / iPadOS 16.0 or later** and does not support iOS 15 due to missing system APIs and SwiftUI / AppIntents capabilities. Jailbroken or TrollStore iOS 15 users have dedicated system-level location tools available for that version.
+Reloc requires **iOS / iPadOS 16.0–27.3.1 (27.4+ blocked by the system)** and does not support iOS 15 due to missing system APIs and SwiftUI / AppIntents capabilities. Jailbroken or TrollStore iOS 15 users have dedicated system-level location tools available for that version.
 </details>
 
 <details>

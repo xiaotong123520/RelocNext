@@ -34,15 +34,14 @@ targets:
         excludes:
           - "MFi"
           - "MFi/**"
-      - path: Reloc/Resources/MFi
-        buildPhase: resources
-        type: folder
+      # MFi credentials are never bundled: users import their own pair at
+      # runtime (stored in Keychain), so no plaintext key can ship in an IPA.
     info:
       path: Reloc/Info.plist
       properties:
         CFBundleDisplayName: Reloc
-        CFBundleShortVersionString: "1.2.0"
-        CFBundleVersion: "12"
+        CFBundleShortVersionString: "1.3.0"
+        CFBundleVersion: "13"
         LSRequiresIPhoneOS: true
         LSSupportsOpeningDocumentsInPlace: false
         UIFileSharingEnabled: false
@@ -67,6 +66,8 @@ targets:
           - CFBundleURLName: dev.relocnext.ios
             CFBundleURLSchemes:
               - reloc
+              - relocnext
+              - ireloc
         CFBundleDocumentTypes:
           - CFBundleTypeName: GPX Route
             LSHandlerRank: Alternate

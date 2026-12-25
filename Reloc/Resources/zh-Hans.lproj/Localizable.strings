@@ -321,7 +321,7 @@
 "pip.finish.stopped.message" = "定位会话已停止";
 
 /* Errors */
-"error.mfi_unavailable" = "内置配件认证组件不可用，请重新安装应用。";
+"error.mfi_unavailable" = "未导入 MFi 凭据，定位注入用不了。请到「设置 → MFi 凭据」导入 certificate.p7b 与 identity.pk8。";
 "error.virtual.no_framework" = "当前系统无法加载虚拟外设接口 CoreAccessories。";
 "error.virtual.no_client" = "当前系统没有兼容的 ACCTransportClient。";
 "error.virtual.incompatible_abi" = "虚拟外设接口不兼容：%@";
@@ -393,7 +393,7 @@
 "settings.refresh_countdown.seconds" = "%d 秒";
 "route.action.reverse" = "反向路线";
 "settings.proxy_rules.title" = "远距离防回弹代理规则";
-"settings.proxy_rules.subtitle" = "Surge / 小火箭 / Loon 安全规则（不破坏地图）";
+"settings.proxy_rules.subtitle" = "Surge / 小火箭 / Loon / Clash / Quantumult X 安全规则（不破坏地图）";
 "settings.shortcuts.route_summary" = "选择已收藏路线并直接启动轨迹模拟";
 "settings.shortcuts.coord_summary" = "支持直接传入任意经纬度（WGS-84 或 GCJ-02）联动自动化";
 
@@ -512,3 +512,9 @@
 "favorite.preset.hong_kong" = "香港";
 "favorite.preset.seoul" = "首尔";
 "favorite.preset.subtitle" = "预置城市";
+"error.os_unsupported" = "当前系统为 iOS 27.4 或更高版本，系统已硬拦截虚拟外设通道，本方案无法使用，请停留在 iOS 27.3.1 或更早版本。";
+"manual.datum.bd09" = "BD-09（百度地图）";
+"manual.paste.placeholder" = "粘贴整组坐标，如 31.23, 121.47";
+"manual.footer.bd09_hint" = "将自动把百度 BD-09 坐标反算为标准 WGS-84。";
+"search.history.title" = "最近搜索";
+"search.history.clear" = "清除";

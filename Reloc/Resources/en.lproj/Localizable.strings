@@ -321,7 +321,7 @@
 "pip.finish.stopped.message" = "Location session stopped";
 
 /* Errors */
-"error.mfi_unavailable" = "Bundled accessory authentication component is unavailable. Please reinstall the app.";
+"error.mfi_unavailable" = "No MFi credentials imported, so location injection cannot work. Import certificate.p7b and identity.pk8 in Settings > MFi Credentials.";
 "error.virtual.no_framework" = "Unable to load CoreAccessories on this iOS version.";
 "error.virtual.no_client" = "No compatible ACCTransportClient found on this iOS version.";
 "error.virtual.incompatible_abi" = "Incompatible virtual accessory interface: %@";
@@ -512,3 +512,9 @@
 "favorite.preset.hong_kong" = "Hong Kong";
 "favorite.preset.seoul" = "Seoul";
 "favorite.preset.subtitle" = "Preset city";
+"error.os_unsupported" = "This device runs iOS 27.4 or later, where the system hard-blocks the virtual accessory transport. This approach cannot work; stay on iOS 27.3.1 or earlier.";
+"manual.datum.bd09" = "BD-09 (Baidu Maps)";
+"manual.paste.placeholder" = "Paste a coordinate pair, e.g. 31.23, 121.47";
+"manual.footer.bd09_hint" = "Baidu BD-09 coordinates are converted back to standard WGS-84 automatically.";
+"search.history.title" = "Recent searches";
+"search.history.clear" = "Clear";

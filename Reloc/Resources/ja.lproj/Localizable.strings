@@ -321,7 +321,7 @@
 "pip.finish.stopped.message" = "位置情報セッションを停止しました";
 
 /* Errors */
-"error.mfi_unavailable" = "内蔵のアクセサリ認証コンポーネントを利用できません。アプリを再インストールしてください。";
+"error.mfi_unavailable" = "MFi 資格情報が未インポートのため位置注入は使えません。「設定 → MFi 資格情報」で certificate.p7b と identity.pk8 をインポートしてください。";
 "error.virtual.no_framework" = "このiOSバージョンではCoreAccessoriesを読み込めません。";
 "error.virtual.no_client" = "このiOSバージョンでは互換性のあるACCTransportClientが見つかりません。";
 "error.virtual.incompatible_abi" = "仮想アクセサリのインターフェースに互換性がありません：%@";
@@ -512,3 +512,9 @@
 "favorite.preset.hong_kong" = "香港";
 "favorite.preset.seoul" = "ソウル";
 "favorite.preset.subtitle" = "プリセット都市";
+"error.os_unsupported" = "この端末は iOS 27.4 以降のため、システムが仮想アクセサリ通信を硬く遮断します。本方式は使えません。iOS 27.3.1 以前に留まってください。";
+"manual.datum.bd09" = "BD-09（百度地図）";
+"manual.paste.placeholder" = "座標ペアを貼り付け（例 31.23, 121.47）";
+"manual.footer.bd09_hint" = "百度 BD-09 座標は標準 WGS-84 に自動変換されます。";
+"search.history.title" = "最近の検索";
+"search.history.clear" = "消去";

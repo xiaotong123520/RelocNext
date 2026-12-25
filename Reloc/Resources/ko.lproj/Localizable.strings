@@ -321,7 +321,7 @@
 "pip.finish.stopped.message" = "위치 세션이 중지되었습니다";
 
 /* 오류 */
-"error.mfi_unavailable" = "내장 액세서리 인증 구성 요소를 사용할 수 없습니다. 앱을 다시 설치해 주세요.";
+"error.mfi_unavailable" = "MFi 자격 증명이 없어 위치 주입을 사용할 수 없습니다. 설정 > MFi 자격 증명에서 certificate.p7b와 identity.pk8을 가져오세요.";
 "error.virtual.no_framework" = "이 iOS 버전에서 CoreAccessories를 로드할 수 없습니다.";
 "error.virtual.no_client" = "이 iOS 버전에서 호환되는 ACCTransportClient를 찾지 못했습니다.";
 "error.virtual.incompatible_abi" = "호환되지 않는 가상 액세서리 인터페이스: %@";
@@ -512,3 +512,9 @@
 "favorite.preset.hong_kong" = "홍콩";
 "favorite.preset.seoul" = "서울";
 "favorite.preset.subtitle" = "프리셋 도시";
+"error.os_unsupported" = "이 기기는 iOS 27.4 이상이라 시스템이 가상 액세서리 채널을 차단합니다. 이 방식은 사용할 수 없으니 iOS 27.3.1 이하에 머무르세요.";
+"manual.datum.bd09" = "BD-09 (바이두 지도)";
+"manual.paste.placeholder" = "좌표 쌍 붙여넣기 (예: 31.23, 121.47)";
+"manual.footer.bd09_hint" = "바이두 BD-09 좌표는 표준 WGS-84로 자동 변환됩니다.";
+"search.history.title" = "최근 검색";
+"search.history.clear" = "지우기";

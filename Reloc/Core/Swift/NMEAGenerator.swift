@@ -265,6 +265,18 @@ public struct NMEATelemetrySynthesizer: Sendable {
     // perfect fix — satellites ramp 6 -> 11 and HDOP improves 2.2 -> 0.7.
     private var warmupPending = false
     private var warmupStartedAt: Date?
+    // Smooth stationary drift: a bounded random walk (<=0.08 m steps inside a
+    // 0.28 m radius) instead of independent per-frame hops, so a stationary
+    // fix stays consistent with the device's motion sensors.
+    private var driftNorthMeters = 0.0
+    private var driftEastMeters = 0.0
+    private var driftAltitudeMeters = 0.0
+
+    public mutating func resetStationaryDrift() {
+        driftNorthMeters = 0.0
+        driftEastMeters = 0.0
+        driftAltitudeMeters = 0.0
+    }
     public static let longJumpWarmupDurationSeconds: TimeInterval = 20.0
     public static let longJumpThresholdMeters: Double = 15_000.0
 
@@ -297,7 +309,9 @@ public struct NMEATelemetrySynthesizer: Sendable {
     public mutating func synthesize(
         for rawLocation: TargetLocation,
         confirmed: Bool,
-        microJitterEnabled: Bool
+        microJitterEnabled: Bool,
+        highAuthority: Bool = false,
+        smoothStationaryJitter: Bool = false
     ) -> Frame {
         var loc = rawLocation
 
@@ -321,7 +335,17 @@ public struct NMEATelemetrySynthesizer: Sendable {
         // then high-confidence acquisition values, then smooth random walk.
         let effectiveSatellites: Int
         let effectiveHdop: Double
-        if warmupPending || warmupStartedAt != nil {
+        if highAuthority {
+            // Acquisition / burst / long-distance: report a full, crisp fix so
+            // locationd prefers the accessory source over Wi-Fi/cell fixes.
+            // This supersedes the gradual long-jump warm-up.
+            warmupPending = false
+            warmupStartedAt = nil
+            satellites = 12
+            hdop = 0.4
+            effectiveSatellites = 12
+            effectiveHdop = 0.4
+        } else if warmupPending || warmupStartedAt != nil {
             if warmupStartedAt == nil {
                 warmupStartedAt = Date()
                 warmupPending = false
@@ -348,34 +372,34 @@ public struct NMEATelemetrySynthesizer: Sendable {
                 } else {
                     delta = Bool.random() ? 1 : -1
                 }
-                satellites = min(12, max(8, satellites + delta))
+                satellites = min(12, max(10, satellites + delta))
                 ticksUntilSatelliteStep = Int.random(in: 12...28)
             }
 
             ticksUntilHdopStep -= 1
             if ticksUntilHdopStep <= 0 {
                 // Mildly correlate HDOP with locked satellite count while keeping accuracy crisp (0.5–0.9).
-                let targetHdop = satellites >= 11 ? 0.6 : (satellites >= 10 ? 0.7 : 0.8)
+                let targetHdop = satellites >= 11 ? 0.4 : 0.5
                 let biasUp = hdop < targetHdop
                 let delta: Double
-                if hdop <= 0.5 {
+                if hdop <= 0.4 {
                     delta = 0.1
-                } else if hdop >= 0.9 {
+                } else if hdop >= 0.6 {
                     delta = -0.1
                 } else if Double.random(in: 0..<1) < 0.65 {
                     delta = biasUp ? 0.1 : -0.1
                 } else {
                     delta = biasUp ? -0.1 : 0.1
                 }
-                hdop = ((min(0.9, max(0.5, hdop + delta))) * 10.0).rounded() / 10.0
+                hdop = ((min(0.6, max(0.4, hdop + delta))) * 10.0).rounded() / 10.0
                 ticksUntilHdopStep = Int.random(in: 6...14)
             }
 
             effectiveSatellites = satellites
             effectiveHdop = hdop
         } else {
-            effectiveSatellites = max(10, satellites)
-            effectiveHdop = 0.5
+            effectiveSatellites = 12
+            effectiveHdop = 0.4
         }
 
         // 3. Speed & course: preserve real motion kinematics; add realistic stationary receiver noise when idle.
@@ -383,18 +407,35 @@ public struct NMEATelemetrySynthesizer: Sendable {
             trackedCourseDegrees = Self.normalizeCourse(loc.courseDegrees)
         } else if confirmed {
             let speedChoices: [Double] = microJitterEnabled
-                ? [0.0, 0.1, 0.1, 0.2]
-                : [0.0, 0.0, 0.1, 0.1, 0.2]
+                ? [0.0, 0.0, 0.1, 0.1]
+                : [0.0, 0.0, 0.0, 0.1]
             let residualSpeed = speedChoices.randomElement() ?? 0.1
             if residualSpeed > 0.0 {
                 trackedCourseDegrees = Self.normalizeCourse(
-                    trackedCourseDegrees + Double.random(in: -3.5...3.5)
+                    trackedCourseDegrees + Double.random(in: -2.0...2.0)
                 )
             }
             loc.speedKnots = residualSpeed
             loc.courseDegrees = trackedCourseDegrees
         } else if loc.courseDegrees == 0.0 {
             loc.courseDegrees = trackedCourseDegrees
+        }
+
+        if smoothStationaryJitter && confirmed && microJitterEnabled && rawLocation.speedKnots <= 0.01 {
+            driftNorthMeters += Double.random(in: -0.08...0.08)
+            driftEastMeters += Double.random(in: -0.08...0.08)
+            let radius = (driftNorthMeters * driftNorthMeters + driftEastMeters * driftEastMeters).squareRoot()
+            if radius > 0.28 {
+                driftNorthMeters *= 0.28 / radius
+                driftEastMeters *= 0.28 / radius
+            }
+            driftAltitudeMeters = min(0.22, max(-0.22, driftAltitudeMeters + Double.random(in: -0.05...0.05)))
+            loc.latitude = min(90.0, max(-90.0, loc.latitude + driftNorthMeters / 111_320.0))
+            let cosLat = max(0.01, cos(loc.latitude * .pi / 180.0))
+            loc.longitude = min(180.0, max(-180.0, loc.longitude + driftEastMeters / (111_320.0 * cosLat)))
+            loc.altitude = min(50_000.0, max(-500.0, loc.altitude + driftAltitudeMeters))
+        } else if rawLocation.speedKnots > 0.01 {
+            resetStationaryDrift()
         }
 
         return Frame(
@@ -546,6 +587,34 @@ public enum CoordinateTransform {
             return CLLocationCoordinate2D(latitude: lat, longitude: lon)
         }
         return CLLocationCoordinate2D(latitude: wgsLat, longitude: wgsLon)
+    }
+
+    // MARK: - BD-09 (Baidu) <-> GCJ-02 / WGS-84
+
+    public static func gcj02ToBD09(lat: Double, lon: Double) -> CLLocationCoordinate2D {
+        let xPi = Double.pi * 3000.0 / 180.0
+        let z = (lon * lon + lat * lat).squareRoot() + 0.00002 * sin(lat * xPi)
+        let theta = atan2(lat, lon) + 0.000003 * cos(lon * xPi)
+        return CLLocationCoordinate2D(latitude: z * sin(theta) + 0.006, longitude: z * cos(theta) + 0.0065)
+    }
+
+    public static func bd09ToGCJ02(lat: Double, lon: Double) -> CLLocationCoordinate2D {
+        let xPi = Double.pi * 3000.0 / 180.0
+        let x = lon - 0.0065
+        let y = lat - 0.006
+        let z = (x * x + y * y).squareRoot() - 0.00002 * sin(y * xPi)
+        let theta = atan2(y, x) - 0.000003 * cos(x * xPi)
+        return CLLocationCoordinate2D(latitude: z * sin(theta), longitude: z * cos(theta))
+    }
+
+    public static func bd09ToWGS84(lat: Double, lon: Double) -> CLLocationCoordinate2D {
+        let gcj = bd09ToGCJ02(lat: lat, lon: lon)
+        return gcj02ToWGS84(lat: gcj.latitude, lon: gcj.longitude)
+    }
+
+    public static func wgs84ToBD09(lat: Double, lon: Double) -> CLLocationCoordinate2D {
+        let gcj = wgs84ToGCJ02(lat: lat, lon: lon)
+        return gcj02ToBD09(lat: gcj.latitude, lon: gcj.longitude)
     }
 
     /// Applies optional sub-meter GPS micro-jitter (horizontal + subtle vertical) so stationary fixes feel more lifelike.

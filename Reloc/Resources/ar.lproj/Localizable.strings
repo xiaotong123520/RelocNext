@@ -321,7 +321,7 @@
 "pip.finish.stopped.message" = "توقفت جلسة الموقع";
 
 /* Errors */
-"error.mfi_unavailable" = "مكوّن مصادقة الإكسسوار المدمج غير متاح. يرجى إعادة تثبيت التطبيق.";
+"error.mfi_unavailable" = "لم يتم استيراد بيانات اعتماد MFi، لذا لا يعمل حقن الموقع. استورد certificate.p7b و identity.pk8 من الإعدادات > بيانات اعتماد MFi.";
 "error.virtual.no_framework" = "تعذّر تحميل CoreAccessories على إصدار iOS هذا.";
 "error.virtual.no_client" = "لم يُعثر على ACCTransportClient متوافق مع إصدار iOS هذا.";
 "error.virtual.incompatible_abi" = "واجهة الإكسسوار الافتراضي غير متوافقة: %@";
@@ -512,3 +512,9 @@
 "favorite.preset.hong_kong" = "هونغ كونغ";
 "favorite.preset.seoul" = "سيول";
 "favorite.preset.subtitle" = "مدينة مُعدّة مسبقًا";
+"error.os_unsupported" = "يعمل هذا الجهاز بنظام iOS 27.4 أو أحدث، حيث يحظر النظام قناة الإكسسوار الافتراضي. لا يمكن استخدام هذه الطريقة؛ ابقَ على iOS 27.3.1 أو أقدم.";
+"manual.datum.bd09" = "BD-09 (خرائط بايدو)";
+"manual.paste.placeholder" = "الصق زوج إحداثيات، مثل 31.23, 121.47";
+"manual.footer.bd09_hint" = "تُحوَّل إحداثيات بايدو BD-09 تلقائيًا إلى WGS-84 القياسية.";
+"search.history.title" = "عمليات البحث الأخيرة";
+"search.history.clear" = "مسح";

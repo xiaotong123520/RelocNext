@@ -272,7 +272,7 @@ public final class AccessoryLocationSession {
 
     /// Wakes the streaming loop immediately on coordinate change, optionally emitting a brief
     /// void-fix pulse and micro-motion burst to reset `locationd`'s Kalman filter.
-    public func notifyLocationUpdated(resetKalman: Bool = true, burstSeconds: TimeInterval = 10.0) {
+    public func notifyLocationUpdated(resetKalman: Bool = false, burstSeconds: TimeInterval = 12.0) {
         stateLock.lock()
         // Mid-session jump >15 km from the real location: reacquire gradually
         // (satellites 6 -> 11, HDOP 2.2 -> 0.7) like a cold start.
@@ -630,16 +630,12 @@ public final class AccessoryLocationSession {
             while !isCancelled() {
                 if let reconnectReason = consumeReconnectReason() {
                     if snapshot.authenticated {
-                        if !activeSentences.isEmpty {
-                            let voidMap = NMEAGenerator.voidLocationSentences()
-                            let voidOutgoing = activeSentences.sorted().compactMap { voidMap[$0] }
-                            if !voidOutgoing.isEmpty, let voidMsg = try? NMEAGenerator.locationMessage(sentences: voidOutgoing) {
-                                link.sendBestEffort(voidMsg, timeout: 0.2)
-                            }
-                        }
+                        // No void NMEA before a soft reconnect: a void frame makes
+                        // locationd drop the accessory fix and snap back to
+                        // Wi-Fi/cell during the link handover. RST only.
                         link.sendReset()
                         emitEvent("iap2_link_reset_sent", details: ["reason": reconnectReason])
-                        Thread.sleep(forTimeInterval: 0.05)
+                        Thread.sleep(forTimeInterval: 0.04)
                     }
                     return .reconnectRequested(reconnectReason, packetCount: snapshot.packetsAcknowledged)
                 }
@@ -847,9 +843,8 @@ public final class AccessoryLocationSession {
                             onJoystickProgress?(step.progress)
                         } else {
                             target = locationBox.get()
-                            if effectiveStationaryJitter {
-                                target = CoordinateTransform.applyMicroJitter(to: target)
-                            }
+                            // Stationary drift is applied smoothly inside the
+                            // telemetry synthesizer (bounded random walk).
                         }
 
                         stateLock.lock()
@@ -859,10 +854,18 @@ public final class AccessoryLocationSession {
                         }
                         stateLock.unlock()
 
+                        let distant = fallbackRealLocation.map {
+                            RouteGeometry.distanceMeters(
+                                lat1: $0.latitude, lon1: $0.longitude,
+                                lat2: target.latitude, lon2: target.longitude
+                            ) > NMEATelemetrySynthesizer.longJumpThresholdMeters
+                        } ?? false
                         var frame = telemetrySynthesizer.synthesize(
                             for: target,
                             confirmed: confirmed,
-                            microJitterEnabled: jitter
+                            microJitterEnabled: jitter,
+                            highAuthority: !confirmed || burstActive || distant,
+                            smoothStationaryJitter: trajectoryDriver == nil && joystickDriver == nil
                         )
 
                         stateLock.lock()

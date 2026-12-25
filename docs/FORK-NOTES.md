@@ -1,6 +1,6 @@
 # Fork 借鉴记录（AGPL-3.0）
 
-作者 Tong · 微信 CintaLt。上游 Reukix/Reloc 已停更，保留上游开源出处。本 fork（xiaotong123520/Reloc）参考了其他开源 fork 的功能与优化思路，代码为本仓库自写实现，遵循 AGPL-3.0。以下逐项注明来源与合入状态。
+作者 Tong · 微信 CintaLt。上游 Reukix/Reloc 已停更，保留上游开源出处。本 fork RelocNext（xiaotong123520/RelocNext）参考了其他开源 fork 的功能与优化思路，代码为本仓库自写实现，遵循 AGPL-3.0。以下逐项注明来源与合入状态。
 
 ## hankinsus/MFi-v3
 
@@ -24,7 +24,7 @@
 
 已合入：
 
-- 应用内手动检查更新：设置「关于」区按钮调用 GitHub Releases API（xiaotong123520/Reloc），比较版本号并可打开 Release 页面；无 Release 时明确提示
+- 应用内手动检查更新：设置「关于」区按钮调用 GitHub Releases API（xiaotong123520/RelocNext），比较版本号并可打开 Release 页面；无 Release 时明确提示
 - 全球搜索增加 Photon 源：与 Nominatim 并发查询、合并去重（`GlobalPlaceSearch`）
 - PiP 设置路径提示：设置「关于」区注明「设置 > 通用 > 画中画 > 自动开启画中画」（此前无此提示，本次新增）
 
@@ -54,3 +54,24 @@
 - 防回弹规则 Quantumult X 与 Clash 分开格式，可直接复制导入
 - 摇杆移动时 NMEA 提升至 4Hz（修卡）；detection 回声错位立即失败重建传输
 - 设置关于区：复制当前目标坐标、在地图打开当前目标
+
+## 1.3.0（合并 Reukix/Reloc + copymuse/iReloc，作者 Tong）
+
+- iReloc 思路自写合入：高置信 NMEA（未锁定/突发/远距离 12 星 HDOP 0.4，确认后 0.4–0.6）、平滑静止漂移（有界随机游走替代 ±0.6m 独立跳点）、软重连/热更新不发 void 空帧（突发 12s）、WhenInUse 隐藏指示器时强制持有后台活动会话防挂起、BD-09 手动坐标+整组智能粘贴（经纬对调自动识别）、搜索历史 chips、最近记录分类（定格/轨迹/摇杆）、途经点搜索替换接口、`ireloc://` 与 `relocnext://` URL Scheme 兼容
+- Reukix 最新说明合入：iOS 27.4+ 系统硬拦截虚拟外设通道，App 内启动前明确提示，README 兼容范围改为 16.0–27.3.1
+- 凭据不再打包：移除 MFi 目录资源打包阶段，凭据仅运行时导入钥匙串，IPA 内无明文密钥（不采纳品牌绑定加密保险库/防篡改/强制更新）
+- 元数据统一：更新检查与 source.json 指向 RelocNext，版本 1.3.0 build13
+
+## ios151/wloc-ios-source（wloc 1.3，AGPL-3.0）
+
+20 点审计结论：wloc 双路线——内置隧道+设备配对（路线/跑步环线/摇杆）与不配对 iAP2 虚拟配件（仅固定位置、私钥内置）。RelocNext 单路线虚拟外设已覆盖固定/路线/摇杆，超集于其不配对路线。
+
+已合入（自写实现，`WlocFeatures.swift` / `WlocRunningLoopSheet.swift`）：
+
+- 跑步环线生成器：圆形/椭圆/圆角矩形闭合环线，以当前选点为中心，单圈距离、配速、圈数可调，生成后存为已保存路线走现有轨迹注入链；设置页「wloc 功能」入口
+- 定位路线诊断摘要：路线模式、凭据导入状态、路线/收藏计数（环线页内展示）
+
+未采纳：
+
+- 内置隧道+设备配对第二路线：Packet Tunnel 扩展需 NetworkExtension entitlement，未签名侧载拿不到；配对需配对文件+开发者镜像，与本 fork 不配对路线冲突
+- 内置私钥：凭据永不进仓库/IPA，保留用户运行时导入钥匙串

@@ -9,8 +9,8 @@
     <strong>中文</strong> · <a href="./README_en.md">English</a> · <a href="./README_ja.md">日本語</a> · <a href="./README_ar.md">العربية</a>
   </p>
   <p>
-    <a href="#停更说明"><img src="https://img.shields.io/badge/Status-Discontinued-6E7781?style=flat-square" height="20" /></a>
-    <a href="#系统兼容性"><img src="https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%2016.0%2B-0A84FF?style=flat-square" height="20" /></a>
+    <a href="#停更说明"><img src="https://img.shields.io/badge/Status-Maintained-2EA043?style=flat-square" height="20" /></a>
+    <a href="#系统兼容性"><img src="https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%2016.0%E2%80%9327.3.1-0A84FF?style=flat-square" height="20" /></a>
     <a href="#从源码构建"><img src="https://img.shields.io/badge/Stack-Swift%20%7C%20ObjC-F05138?style=flat-square" height="20" /></a>
     <a href="#免责声明与许可证"><img src="https://img.shields.io/badge/License-AGPL--3.0-red?style=flat-square" height="20" /></a>
   </p>
@@ -18,12 +18,16 @@
 
 ---
 
-## 停更说明
+## RelocNext 说明
 
 > [!NOTE]
-> **本项目现已停止更新与维护。**
+> **RelocNext 是 Tong 维护的 Reloc 分支**（上游 Reukix/Reloc 已停更，保留上游开源出处，AGPL-3.0），合并了 Reukix/Reloc 与 copymuse/iReloc 的功能思路，代码为本仓库自写实现。
 >
-> Reloc 始终免费开源且**仅限用于开发调试**，但因近期出现倒卖、灰黑产滥用及部分不可控原因，决定停止更新与维护，后续不再提供新版本发布、系统兼容适配及技术支持。也请大家注意甄别，切勿花钱购买，更请勿将本项目用于任何灰黑产或违法违规用途。
+> 本项目始终免费开源且**仅限用于开发调试**，严禁倒卖。请勿花钱购买，更请勿用于任何灰黑产或违法违规用途。
+>
+> **iOS 27.4 beta 起正式失效**：系统 `accessoryd` 强制校验私有权限 `com.apple.private.accessories.transport-client`，未越狱设备无法通过修改 App 代码绕过。仅支持 **iOS / iPadOS 16.0–27.3.1**。
+>
+> **凭据前置**：定位注入需要有效的 MFi-v3 凭据。安装后先到「设置 → MFi 凭据」导入你自己的 `certificate.p7b` 与 `identity.pk8`（存入钥匙串，不打包进 IPA）；未导入时界面可开、注入不生效。
 
 ---
 
@@ -45,7 +49,7 @@
 | **多源地图与纠偏** | 默认使用 **Apple 地图（MapKit 原生）** 并内置精确中国大陆多边形 GCJ-02 ↔ WGS-84 双向纠偏（港澳台与海外零偏移）；同时内置免 API Key 的 **全球街道图（Esri） / OpenStreetMap / 全球卫星图** 纯原生 WGS-84 瓦片地图；可选 ±0.6 m 自然微漂移与关闭灵动岛后台提示 |
 | **本机直连与防回弹** | 本机虚拟外设通道断线自动退避重连；提供 **一键刷新定位服务（画中画悬浮倒计时，支持自动 7s/18s 或自定义 7s/15s/30s）**；内置 Surge / Shadowrocket / Loon / Clash 安全防回弹代理规则（仅屏蔽 `gs-loc`，保留 Apple 地图与搜索） |
 | **长时后台保活** | 纯原生定位后台运行（无静默音频冲突与额外功耗）、事件驱动低唤醒循环、单调时钟防校时卡死、瞬态断线与意外退订自动退避自愈 |
-| **快捷指令与自动化** | 提供原生 Apple 快捷指令：**开始虚拟定位**、**开始收藏路线**、**指定坐标定位**（支持 WGS-84/GCJ-02）与 **关闭虚拟定位**（均支持开关画中画浮窗）；同时支持 `reloc://start`、`reloc://route`、`reloc://favorite`、`reloc://stop` URL Scheme |
+| **快捷指令与自动化** | 提供原生 Apple 快捷指令：**开始虚拟定位**、**开始收藏路线**、**指定坐标定位**（支持 WGS-84/GCJ-02）与 **关闭虚拟定位**（均支持开关画中画浮窗）；同时支持 `reloc://` / `relocnext://` / `ireloc://` 的 `start`、`route`、`favorite`、`stop`、`refresh` URL Scheme |
 | **数据与实测** | 收藏夹支持 **分组标签、关键词搜索与完整编辑（坐标/海拔/备注）**；支持收藏与路线 **JSON 整库备份/迁移与去重合并导入**；内置简中、繁中、英、日、韩、阿 6 语切换（含阿拉伯语 RTL 适配）；内置 `CoreLocation` 实测面板与协议日志 |
 
 ---
@@ -282,7 +286,7 @@ Reloc 的本机虚拟外设通道直接运行在 App 进程内，受非越狱 iO
 <details>
 <summary><strong>10. 找不到 MFi-v3 凭据怎么办？新版为什么没有「设备连接 / 配对」页了？蜂窝网络能用吗？</strong></summary>
 
-- **普通用户无需自行准备凭据**：GitHub Releases 中已提供可直接签名安装的预编译未签名 IPA；仅从源码自行编译时才需开发者自行向 Apple 申请并放入本地 `certificate.p7b` / `identity.pk8`。
+- **需要自行导入凭据**：到「设置 → MFi 凭据」导入你自己的 `certificate.p7b` 与 `identity.pk8`，凭据只存本机钥匙串、不打包进 IPA；未导入时定位注入不生效。从源码构建同样不要把凭据提交到仓库。
 - **新版已彻底去除配对与回环**：自 v1.0.3 起 Reloc 改用本机虚拟外设方案，底部 Tab 固定为「定位 / 设置 / 实测与日志」，**不再需要配对文件（`.plist` / `.rppairing`）、电脑、LocalDevVPN 或任何代理回环**。
 - **支持蜂窝网络**：单机在 4G/5G 蜂窝数据下即可直接运行，无需连接 Wi-Fi。
 </details>
@@ -304,7 +308,7 @@ Reloc 的本机虚拟外设通道直接运行在 App 进程内，受非越狱 iO
 <details>
 <summary><strong>13. 是否支持 iOS 15 或越狱 / 巨魔设备？</strong></summary>
 
-Reloc 最低支持 **iOS / iPadOS 16.0+**，不兼容 iOS 15（缺少所需系统 API 与 SwiftUI / AppIntents 能力）。iOS 15 越狱或巨魔用户可直接使用对应系统的底层定位工具。
+RelocNext 支持 **iOS / iPadOS 16.0–27.3.1**（27.4+ 系统硬拦截，已失效），不兼容 iOS 15（缺少所需系统 API 与 SwiftUI / AppIntents 能力）。iOS 15 越狱或巨魔用户可直接使用对应系统的底层定位工具。
 </details>
 
 <details>

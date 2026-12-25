@@ -77,6 +77,9 @@ struct MapPickerView: View {
         !searchResults.isEmpty
             || !searchCompleter.suggestions.isEmpty
             || searchStatusMessage != nil
+            || (isSearchFocused
+                && searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                && !viewModel.recentSearchQueries.isEmpty)
     }
 
     private var currentSearchRegion: MKCoordinateRegion {
@@ -775,9 +778,43 @@ struct MapPickerView: View {
         }
     }
 
+    private var searchHistoryContent: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(L10n.tr("search.history.title"))
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Button(L10n.tr("search.history.clear")) { viewModel.clearSearchQueries() }
+                    .font(.caption)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(viewModel.recentSearchQueries, id: \.self) { query in
+                        Button(query) {
+                            searchText = query
+                            performSearch()
+                        }
+                        .font(.caption)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(Color.secondary.opacity(0.14), in: Capsule())
+                        .foregroundStyle(.primary)
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+
     private var searchCompletionsContent: some View {
         let items = Array(searchCompleter.suggestions.prefix(6).enumerated())
-        return VStack(alignment: .leading, spacing: 0) {
+        if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+           !viewModel.recentSearchQueries.isEmpty {
+            return AnyView(searchHistoryContent)
+        }
+        return AnyView(VStack(alignment: .leading, spacing: 0) {
             ForEach(items, id: \.element.id) { index, suggestion in
                 Button {
                     selectSuggestion(suggestion)
@@ -826,7 +863,7 @@ struct MapPickerView: View {
                         .padding(.leading, 44)
                 }
             }
-        }
+        })
     }
 
     private var searchResultsContent: some View {
@@ -898,6 +935,9 @@ struct MapPickerView: View {
                     }
                 }
                 .frame(maxHeight: 240)
+            } else if searchText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                      !viewModel.recentSearchQueries.isEmpty {
+                searchHistoryContent
             } else if let message = searchStatusMessage {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
@@ -2656,6 +2696,7 @@ struct MapPickerView: View {
     private func performSearch() {
         let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
+        viewModel.recordSearchQuery(trimmed)
         isSearchFocused = false
         searchStatusMessage = nil
         searchCompleter.clear()
@@ -4028,6 +4069,7 @@ private struct RoutePaceSheet: View {
 private enum ManualCoordinateDatum: String, CaseIterable, Identifiable {
     case wgs84
     case gcj02
+    case bd09
 
     var id: String { rawValue }
 
@@ -4035,6 +4077,7 @@ private enum ManualCoordinateDatum: String, CaseIterable, Identifiable {
         switch self {
         case .wgs84: return L10n.tr("manual.datum.wgs84")
         case .gcj02: return L10n.tr("manual.datum.gcj02")
+        case .bd09: return L10n.tr("manual.datum.bd09")
         }
     }
 }
@@ -4049,6 +4092,7 @@ private struct ManualCoordinateSheet: View {
     @State private var lonText = ""
     @State private var altText = ""
     @State private var favoriteName = ""
+    @State private var pasteText = ""
 
     private var parsedCoordinate: (lat: Double, lon: Double, alt: Double, autoAltitude: Bool)? {
         guard let lat = L10n.parseDouble(latText),
@@ -4078,6 +4122,12 @@ private struct ManualCoordinateSheet: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                    TextField(L10n.tr("manual.paste.placeholder"), text: $pasteText)
+                        .keyboardType(.numbersAndPunctuation)
+                        .environment(\.layoutDirection, .leftToRight)
+                        .relocOnChange(of: pasteText) { newValue in
+                            applySmartPaste(newValue)
+                        }
                     TextField(L10n.tr("manual.lat.placeholder"), text: $latText)
                         .keyboardType(.numbersAndPunctuation)
                         .environment(\.layoutDirection, .leftToRight)
@@ -4093,6 +4143,8 @@ private struct ManualCoordinateSheet: View {
                     if parsedCoordinate == nil {
                         Text(L10n.tr("manual.footer.invalid"))
                             .foregroundStyle(RelocTheme.crimson)
+                    } else if datum == .bd09 {
+                        Text(L10n.tr("manual.footer.bd09_hint"))
                     } else if datum == .gcj02 {
                         Text(L10n.tr("manual.footer.gcj02_hint"))
                     } else {
@@ -4113,9 +4165,13 @@ private struct ManualCoordinateSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(L10n.tr("common.apply")) {
                         guard let parsed = parsedCoordinate else { return }
-                        let wgs: CLLocationCoordinate2D = datum == .gcj02
-                            ? CoordinateTransform.gcj02ToWGS84(lat: parsed.lat, lon: parsed.lon)
-                            : CLLocationCoordinate2D(latitude: parsed.lat, longitude: parsed.lon)
+                        let wgs: CLLocationCoordinate2D = {
+                            switch datum {
+                            case .gcj02: return CoordinateTransform.gcj02ToWGS84(lat: parsed.lat, lon: parsed.lon)
+                            case .bd09: return CoordinateTransform.bd09ToWGS84(lat: parsed.lat, lon: parsed.lon)
+                            case .wgs84: return CLLocationCoordinate2D(latitude: parsed.lat, longitude: parsed.lon)
+                            }
+                        }()
                         let trimmedName = favoriteName.trimmingCharacters(in: .whitespaces)
                         if viewModel.controlMode == .route && !viewModel.isRouteSessionActive {
                             if viewModel.routeCreationMode == .freehand {
@@ -4162,24 +4218,43 @@ private struct ManualCoordinateSheet: View {
                 }
             }
             .relocOnChange(of: datum) { newDatum in
-                guard let lat = L10n.parseDouble(latText),
-                      let lon = L10n.parseDouble(lonText),
-                      lat.isFinite, lon.isFinite,
-                      (-90.0...90.0).contains(lat),
-                      (-180.0...180.0).contains(lon) else { return }
-                let converted: CLLocationCoordinate2D = newDatum == .gcj02
-                    ? CoordinateTransform.wgs84ToGCJ02(lat: lat, lon: lon)
-                    : CoordinateTransform.gcj02ToWGS84(lat: lat, lon: lon)
-                latText = String(format: "%.6f", converted.latitude)
-                lonText = String(format: "%.6f", converted.longitude)
+                // Values are re-interpreted in the newly selected datum (no
+                // silent conversion), matching paste-from-map-app workflows.
+                _ = newDatum
             }
             .onAppear {
                 datum = .wgs84
+                pasteText = ""
+
                 let loc = viewModel.inspectedLocation
                 latText = String(format: "%.6f", loc.latitude)
                 lonText = String(format: "%.6f", loc.longitude)
                 altText = String(format: "%.1f", loc.altitude)
             }
+        }
+    }
+}
+
+private extension ManualCoordinateSheet {
+    /// Smart paste: accepts "lat, lon", "lon, lat" (auto-swapped when the
+    /// first value cannot be a latitude), whitespace/semicolon separated,
+    /// with an optional third altitude value.
+    func applySmartPaste(_ text: String) {
+        let numbers = text
+            .components(separatedBy: CharacterSet(charactersIn: ",; \t\n"))
+            .compactMap { L10n.parseDouble($0.trimmingCharacters(in: .whitespaces)) }
+            .filter { $0.isFinite }
+        guard numbers.count >= 2 else { return }
+        var lat = numbers[0]
+        var lon = numbers[1]
+        if abs(lat) > 90, abs(lon) <= 90 {
+            swap(&lat, &lon)
+        }
+        guard (-90.0...90.0).contains(lat), (-180.0...180.0).contains(lon) else { return }
+        latText = String(format: "%.6f", lat)
+        lonText = String(format: "%.6f", lon)
+        if numbers.count >= 3, (-500.0...50_000.0).contains(numbers[2]) {
+            altText = String(format: "%.1f", numbers[2])
         }
     }
 }

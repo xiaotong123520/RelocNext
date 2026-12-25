@@ -230,6 +230,12 @@ public struct FavoriteLocation: Identifiable, Codable, Equatable, Sendable {
     }
 }
 
+public enum RecentSimulationKind: String, Codable, Equatable, Sendable, CaseIterable {
+    case fixed
+    case route
+    case joystick
+}
+
 public struct RecentLocation: Identifiable, Codable, Equatable, Sendable {
     public var id: UUID
     public var name: String
@@ -238,6 +244,7 @@ public struct RecentLocation: Identifiable, Codable, Equatable, Sendable {
     public var longitude: Double
     public var altitude: Double
     public var usedAt: Date
+    public var kind: RecentSimulationKind?
 
     public init(
         id: UUID = UUID(),
@@ -246,7 +253,8 @@ public struct RecentLocation: Identifiable, Codable, Equatable, Sendable {
         latitude: Double,
         longitude: Double,
         altitude: Double = 10.0,
-        usedAt: Date = Date()
+        usedAt: Date = Date(),
+        kind: RecentSimulationKind? = nil
     ) {
         self.id = id
         self.name = name
@@ -255,6 +263,7 @@ public struct RecentLocation: Identifiable, Codable, Equatable, Sendable {
         self.longitude = longitude
         self.altitude = altitude
         self.usedAt = usedAt
+        self.kind = kind
     }
 }
 
@@ -310,6 +319,7 @@ public final class CredentialStore {
         static let mapSource = "reloc.mapSource"
         static let favorites = "reloc.favorites"
         static let recents = "reloc.recents"
+        static let recentSearches = "reloc.recentSearches"
         static let savedRoutes = "reloc.savedRoutes"
         static let routePreset = "reloc.routePreset"
         static let routeSpeed = "reloc.routeSpeed"
@@ -636,6 +646,14 @@ public final class CredentialStore {
             return []
         }
         return decoded
+    }
+
+    public func loadRecentSearches() -> [String] {
+        defaults.stringArray(forKey: Keys.recentSearches) ?? []
+    }
+
+    public func saveRecentSearches(_ queries: [String]) {
+        defaults.set(Array(queries.prefix(12)), forKey: Keys.recentSearches)
     }
 
     public func saveRecents(_ recents: [RecentLocation]) {

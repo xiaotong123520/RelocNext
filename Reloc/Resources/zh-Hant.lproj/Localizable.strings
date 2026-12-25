@@ -321,7 +321,7 @@
 "pip.finish.stopped.message" = "定位工作階段已停止";
 
 /* 錯誤訊息 */
-"error.mfi_unavailable" = "內建配件驗證元件無法使用，請重新安裝應用程式。";
+"error.mfi_unavailable" = "未匯入 MFi 憑證，定位注入用不了。請到「設定 → MFi 憑證」匯入 certificate.p7b 與 identity.pk8。";
 "error.virtual.no_framework" = "此 iOS 版本無法載入虛擬外設介面 CoreAccessories。";
 "error.virtual.no_client" = "此 iOS 版本沒有相容的 ACCTransportClient。";
 "error.virtual.incompatible_abi" = "虛擬外設介面不相容：%@";
@@ -512,3 +512,9 @@
 "favorite.preset.hong_kong" = "香港";
 "favorite.preset.seoul" = "首爾";
 "favorite.preset.subtitle" = "預置城市";
+"error.os_unsupported" = "目前系統為 iOS 27.4 或更高版本，系統已硬攔截虛擬外設通道，本方案無法使用，請停留在 iOS 27.3.1 或更早版本。";
+"manual.datum.bd09" = "BD-09（百度地圖）";
+"manual.paste.placeholder" = "貼上整組座標，如 31.23, 121.47";
+"manual.footer.bd09_hint" = "將自動把百度 BD-09 座標反算為標準 WGS-84。";
+"search.history.title" = "最近搜尋";
+"search.history.clear" = "清除";

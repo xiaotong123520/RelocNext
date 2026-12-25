@@ -182,7 +182,7 @@ public enum UpdateCheckResult: Equatable, Sendable {
 /// No automatic/background checking; only runs when the user taps the button.
 public enum UpdateChecker {
     public static let repositoryOwner = "xiaotong123520"
-    public static let repositoryName = "Reloc"
+    public static let repositoryName = "RelocNext"
 
     public static var currentVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0.0.0"
