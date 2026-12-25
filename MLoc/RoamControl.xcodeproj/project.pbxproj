@@ -380,7 +380,7 @@
 				INFOPLIST_FILE = "Configuration/RoamControl-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.huami.mloc;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.relocnext.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				ROAMCONTROL_BUILD_TIMESTAMP = "2026-10-14T14:32:57Z";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -406,7 +406,7 @@
 				INFOPLIST_FILE = "Configuration/RoamControl-Info.plist";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.huami.mloc;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.relocnext.ios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				ROAMCONTROL_BUILD_TIMESTAMP = "2026-10-14T14:32:57Z";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -434,7 +434,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.huami.mloc.LiveActivity;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.relocnext.ios.LiveActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -462,7 +462,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.4;
-				PRODUCT_BUNDLE_IDENTIFIER = com.huami.mloc.LiveActivity;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.relocnext.ios.LiveActivity;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -499,7 +499,7 @@
 					"$(inherited)",
 					"$(SRCROOT)/WLocMitm/libwloc_mitm.a",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.huami.mloc.WlocTunnel;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.relocnext.ios.WlocTunnel;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -537,7 +537,7 @@
 					"$(inherited)",
 					"$(SRCROOT)/WLocMitm/libwloc_mitm.a",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.huami.mloc.WlocTunnel;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.relocnext.ios.WlocTunnel;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
