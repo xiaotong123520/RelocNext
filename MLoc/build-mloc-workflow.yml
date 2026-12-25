@@ -1,0 +1,30 @@
+name: Build MLoc IPA
+on:
+  workflow_dispatch:
+  push:
+    paths: ['MLoc/**', '.github/workflows/build-mloc.yml']
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch binary assets from upstream
+        run: |
+          git clone --depth 1 https://github.com/huami1314/mloc.git /tmp/mloc
+          cp /tmp/mloc/RoamControl/Resources/Assets.xcassets/AppIcon.appiconset/*.png MLoc/RoamControl/Resources/Assets.xcassets/AppIcon.appiconset/
+      - name: Build Go MITM lib
+        run: |
+          brew install go || true
+          cd MLoc/WLocMitmGo
+          SDK=$(xcrun --sdk iphoneos --show-sdk-path)
+          CC=$(xcrun --sdk iphoneos -f clang)
+          GOOS=ios GOARCH=arm64 CGO_ENABLED=1 CC="$CC" CGO_CFLAGS="-arch arm64 -miphoneos-version-min=15.0 -isysroot $SDK" CGO_LDFLAGS="-arch arm64 -miphoneos-version-min=15.0 -isysroot $SDK" go build -trimpath -ldflags="-s -w" -buildmode=c-archive -o ../WLocMitm/libwloc_mitm.a .
+      - name: Archive unsigned
+        run: |
+          xcodebuild clean archive -project MLoc/RoamControl.xcodeproj -scheme RoamControl -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath "$PWD/build/MLoc.xcarchive" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" CODE_SIGN_ENTITLEMENTS="" DEVELOPMENT_TEAM=""
+          mkdir -p build/Payload && cp -R build/MLoc.xcarchive/Products/Applications/RoamControl.app build/Payload/
+          cd build && zip -qry MLoc-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MLoc-unsigned
+          path: build/MLoc-unsigned.ipa
