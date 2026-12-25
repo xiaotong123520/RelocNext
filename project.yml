@@ -1,6 +1,6 @@
 name: Reloc
 options:
-  bundleIdPrefix: dev.reloc
+  bundleIdPrefix: dev.relocnext
   developmentLanguage: en
   knownRegions:
     - en
@@ -42,7 +42,7 @@ targets:
       properties:
         CFBundleDisplayName: Reloc
         CFBundleShortVersionString: "1.2.0"
-        CFBundleVersion: "11"
+        CFBundleVersion: "12"
         LSRequiresIPhoneOS: true
         LSSupportsOpeningDocumentsInPlace: false
         UIFileSharingEnabled: false
@@ -64,7 +64,7 @@ targets:
           - location
           - audio
         CFBundleURLTypes:
-          - CFBundleURLName: dev.reloc.ios
+          - CFBundleURLName: dev.relocnext.ios
             CFBundleURLSchemes:
               - reloc
         CFBundleDocumentTypes:
@@ -90,7 +90,7 @@ targets:
                 - application/gpx+xml
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.reloc.ios
+        PRODUCT_BUNDLE_IDENTIFIER: dev.relocnext.ios
         SWIFT_OBJC_BRIDGING_HEADER: Reloc/Core/ObjC/Reloc-Bridging-Header.h
         INFOPLIST_FILE: Reloc/Info.plist
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

@@ -179,7 +179,7 @@ ditto build/DerivedData/Build/Products/Release-iphoneos/Reloc.app build/Payload/
 (cd build && zip -qr Reloc.ipa Payload)
 ```
 
-Configure your own signing identity in Xcode to install directly, or sign `build/Reloc.ipa` with your preferred signing tool. The Bundle ID is `dev.reloc.ios` and display name is `Reloc`.
+Configure your own signing identity in Xcode to install directly, or sign `build/Reloc.ipa` with your preferred signing tool. The Bundle ID is `dev.relocnext.ios` and display name is `Reloc`.
 
 ---
 

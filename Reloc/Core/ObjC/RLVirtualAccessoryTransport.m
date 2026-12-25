@@ -27,7 +27,7 @@ static dispatch_queue_t RLVirtualAccessoryLifecycleQueue(void) {
     static dispatch_queue_t queue;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        queue = dispatch_queue_create("dev.reloc.virtual-accessory.lifecycle", DISPATCH_QUEUE_SERIAL);
+        queue = dispatch_queue_create("dev.relocnext.virtual-accessory.lifecycle", DISPATCH_QUEUE_SERIAL);
     });
     return queue;
 }
@@ -85,7 +85,7 @@ static const NSInteger RLVirtualErrorCodeTransient = 1;
 static const NSInteger RLVirtualErrorCodeIncompatible = 2;
 
 static NSError *VirtualErrorWithCode(NSInteger code, NSString *detail) {
-    return [NSError errorWithDomain:@"dev.reloc.virtual-accessory" code:code
+    return [NSError errorWithDomain:@"dev.relocnext.virtual-accessory" code:code
                           userInfo:@{NSLocalizedDescriptionKey: detail}];
 }
 
@@ -163,7 +163,7 @@ static BOOL HasSignature(id receiver, NSString *name, NSString *result, NSArray<
         setsockopt(pair[0], SOL_SOCKET, SO_SNDBUF, &sockBufSize, sizeof(sockBufSize));
         setsockopt(pair[0], SOL_SOCKET, SO_RCVBUF, &sockBufSize, sizeof(sockBufSize));
 
-        NSString *identifier = [@"dev.reloc.virtual." stringByAppendingString:NSUUID.UUID.UUIDString];
+        NSString *identifier = [@"dev.relocnext.virtual." stringByAppendingString:NSUUID.UUID.UUIDString];
         __weak typeof(self) weakSelf = self;
         __block NSError *setupError = nil;
         // Serialize CoreAccessories create/publish strictly behind any previous transport teardown.

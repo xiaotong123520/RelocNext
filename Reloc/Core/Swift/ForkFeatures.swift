@@ -70,7 +70,7 @@ public enum MFiCredentialImportError: LocalizedError, Sendable {
 /// to another device). Imported credentials take precedence over any bundled
 /// ones and can be removed again from Settings.
 public enum MFiCredentialKeychain {
-    private static let service = "dev.reloc.ios.mfi"
+    private static let service = "dev.relocnext.ios.mfi"
     private static let certificateAccount = "certificate.p7b"
     private static let privateKeyAccount = "identity.pk8"
 

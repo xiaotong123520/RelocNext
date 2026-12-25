@@ -433,7 +433,7 @@ public final class AccessoryLocationSession {
                     // Only stop permanently for incompatible framework/ABI errors (code == 2).
                     // Transient failures (e.g. accessoryd restart / screen-lock transition) keep retrying
                     // with capped exponential backoff so multi-hour sessions self-heal automatically.
-                    let isPermanent = nsError.domain == "dev.reloc.virtual-accessory" && nsError.code == 2
+                    let isPermanent = nsError.domain == "dev.relocnext.virtual-accessory" && nsError.code == 2
                     consecutiveFailures += 1
                     self.emitEvent("virtual_accessory_error", details: [
                         "detail": message,

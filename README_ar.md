@@ -179,7 +179,7 @@ ditto build/DerivedData/Build/Products/Release-iphoneos/Reloc.app build/Payload/
 (cd build && zip -qr Reloc.ipa Payload)
 ```
 
-هيّئ توقيعك في Xcode للتثبيت المباشر، أو وقّع ملف `build/Reloc.ipa` المُعبَّأ يدويًا. معرف Bundle هو `dev.reloc.ios` والاسم المعروض `Reloc`.
+هيّئ توقيعك في Xcode للتثبيت المباشر، أو وقّع ملف `build/Reloc.ipa` المُعبَّأ يدويًا. معرف Bundle هو `dev.relocnext.ios` والاسم المعروض `Reloc`.
 
 ---
 

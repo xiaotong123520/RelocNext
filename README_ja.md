@@ -179,7 +179,7 @@ ditto build/DerivedData/Build/Products/Release-iphoneos/Reloc.app build/Payload/
 (cd build && zip -qr Reloc.ipa Payload)
 ```
 
-Xcode でご自身の署名を設定して直接インストールするか、生成された `build/Reloc.ipa` を署名してインストールしてください。Bundle ID は `dev.reloc.ios`、表示名は `Reloc` です。
+Xcode でご自身の署名を設定して直接インストールするか、生成された `build/Reloc.ipa` を署名してインストールしてください。Bundle ID は `dev.relocnext.ios`、表示名は `Reloc` です。
 
 ---
 

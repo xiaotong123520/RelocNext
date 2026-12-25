@@ -179,7 +179,7 @@ ditto build/DerivedData/Build/Products/Release-iphoneos/Reloc.app build/Payload/
 (cd build && zip -qr Reloc.ipa Payload)
 ```
 
-在 Xcode 中配置自己的签名直接安装，或对打包后的 `build/Reloc.ipa` 自行签名安装。应用 Bundle ID 为 `dev.reloc.ios`，显示名称为 `Reloc`。
+在 Xcode 中配置自己的签名直接安装，或对打包后的 `build/Reloc.ipa` 自行签名安装。应用 Bundle ID 为 `dev.relocnext.ios`，显示名称为 `Reloc`。
 
 ---
 
