@@ -11,6 +11,8 @@ struct WlocRunningLoopSheet: View {
     @State private var lapDistanceKm = 1.0
     @State private var paceSecondsPerKm = 360.0
     @State private var laps = 3
+    @State private var rotationDegrees: Double = 0
+    @State private var reverseDirection = false
     @State private var savedMessage: String?
 
     private var estimatedLapMeters: Double { lapDistanceKm * 1000 }
@@ -30,7 +32,7 @@ struct WlocRunningLoopSheet: View {
                 } header: {
                     Text("跑步环线")
                 } footer: {
-                    Text("以当前地图选点为中心生成闭合环线，保存后在路线列表里启动，走虚拟外设注入，不需要配对或隧道。")
+                    Text("以当前地图选点为中心生成闭合环线。支持圆形 / 椭圆 / 圆角矩形 / 操场跑道 / 8 字。保存后在路线列表启动。")
                 }
 
                 Section {
@@ -51,7 +53,6 @@ struct WlocRunningLoopSheet: View {
                         Slider(value: $rotationDegrees, in: 0...360, step: 5)
                     }
                     Toggle("反向绕行", isOn: $reverseDirection)
-
                 } header: {
                     Text("距离与配速")
                 } footer: {
@@ -87,7 +88,12 @@ struct WlocRunningLoopSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("生成并保存") {
                         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                        let rot = reverseDirection ? (rotationDegrees + 180).truncatingRemainder(dividingBy: 360) : rotationDegrees
+                        let rot: Double
+                        if reverseDirection {
+                            rot = (rotationDegrees + 180).truncatingRemainder(dividingBy: 360)
+                        } else {
+                            rot = rotationDegrees
+                        }
                         if let route = viewModel.addRunningLoopRoute(
                             name: trimmed.isEmpty ? "跑步环线" : trimmed,
                             lapDistanceMeters: estimatedLapMeters,
