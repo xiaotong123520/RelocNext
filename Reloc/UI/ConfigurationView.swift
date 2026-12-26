@@ -534,6 +534,16 @@ struct ConfigurationView: View {
                                 .foregroundStyle(.tertiary)
                         }
                     }.tint(.primary)
+                    NavigationLink {
+                        TicketFeedbackView()
+                    } label: {
+                        HStack(spacing: 10) {
+                            Label { Text("工单反馈") } icon: {
+                                SettingsIconBadge(systemName: "envelope.fill", color: .red)
+                            }
+                            Spacer()
+                        }
+                    }
                     Button {
                         let t = viewModel.targetLocation
                         UIPasteboard.general.string = String(format: "%.6f, %.6f", t.latitude, t.longitude)
