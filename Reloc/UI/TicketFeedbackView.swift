@@ -11,7 +11,6 @@ struct Ticket: Codable, Identifiable {
 
 struct TicketFeedbackView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @AppStorage("tickets") private var ticketsData = Data()
     @State private var showingForm = false
 
@@ -71,13 +70,13 @@ struct TicketFeedbackView: View {
                     var all = tickets
                     all.insert(ticket, at: 0)
                     ticketsData = (try? JSONEncoder().encode(all)) ?? Data()
-                    let body = "**分类**：\(ticket.category)\n\n\(ticket.detail)\n\n**联系方式**：\(ticket.contact)"
-                    var components = URLComponents(string: "https://github.com/xiaotong123520/RelocNext/issues/new")!
-                    components.queryItems = [
-                        URLQueryItem(name: "title", value: "[\(ticket.category)] \(ticket.title)"),
-                        URLQueryItem(name: "body", value: body)
-                    ]
-                    if let url = components.url { openURL(url) }
+                    Task {
+                        var req = URLRequest(url: URL(string: "https://xn--1lqq7iexp1vp.com/dy/ticket")!)
+                        req.httpMethod = "POST"
+                        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                        req.httpBody = try? JSONEncoder().encode(ticket)
+                        _ = try? await URLSession.shared.data(for: req)
+                    }
                 }
             }
         }
