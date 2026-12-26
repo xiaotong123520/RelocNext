@@ -12,10 +12,8 @@ struct UpdateCheckView: View {
     var body: some View {
         List {
             Section("版本") {
-                LabeledContent("当前版本", value: "\(UpdateChecker.currentVersion) (\(UpdateChecker.currentBuild))")
-                LabeledContent("最新版本") {
-                    Text(status).foregroundStyle(releaseURL == nil ? .secondary : .red)
-                }
+                HStack { Text("当前版本"); Spacer(); Text("\(UpdateChecker.currentVersion) (\(UpdateChecker.currentBuild))").foregroundStyle(.secondary) }
+                HStack { Text("最新版本"); Spacer(); Text(status).foregroundStyle(releaseURL == nil ? .secondary : .red) }
             }
             if !notes.isEmpty {
                 Section("更新内容") { Text(notes) }
