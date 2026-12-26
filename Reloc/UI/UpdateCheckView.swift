@@ -12,14 +12,22 @@ struct UpdateCheckView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-            Group {
-                HStack { Text("当前版本"); Spacer(); Text("\(UpdateChecker.currentVersion) (\(UpdateChecker.currentBuild))").foregroundStyle(.secondary) }
-                HStack { Text("最新版本"); Spacer(); Text(status).foregroundStyle(releaseURL == nil ? .secondary : .red) }
-            }
-            if !notes.isEmpty {
-                Text(notes).foregroundStyle(.secondary)
-            }
-            Group {
+                HStack {
+                    Text("当前版本")
+                    Spacer()
+                    Text("\(UpdateChecker.currentVersion) (\(UpdateChecker.currentBuild))")
+                        .foregroundStyle(.secondary)
+                }
+                HStack {
+                    Text("最新版本")
+                    Spacer()
+                    Text(status)
+                        .foregroundStyle(releaseURL == nil ? Color.secondary : Color.red)
+                }
+                if !notes.isEmpty {
+                    Text(notes)
+                        .foregroundStyle(.secondary)
+                }
                 Button {
                     check()
                 } label: {
@@ -28,17 +36,17 @@ struct UpdateCheckView: View {
                 }
                 .disabled(checking)
                 if let releaseURL {
-                    Button("立即更新") { openURL(releaseURL) }
-                        .frame(maxWidth: .infinity)
-                        .buttonStyle(.borderedProminent)
-                        .tint(.red)
+                    Button("立即更新") {
+                        openURL(releaseURL)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .buttonStyle(.borderedProminent)
+                    .tint(.red)
                 }
-            }
-            Group {
                 Toggle("显示更新弹窗", isOn: $promptEnabled)
                 Text("显示更新弹窗、角标和「发现新版本」。")
-                    .font(.footnote).foregroundStyle(.secondary)
-            }
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
             .padding()
         }
@@ -80,5 +88,3 @@ struct UpdateCheckView: View {
         }
     }
 }
-
-// build
