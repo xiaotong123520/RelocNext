@@ -10,13 +10,14 @@ struct UpdateCheckView: View {
     @State private var checking = false
 
     var body: some View {
-        ScrollView { VStack(spacing: 16) {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
             Group {
                 HStack { Text("当前版本"); Spacer(); Text("\(UpdateChecker.currentVersion) (\(UpdateChecker.currentBuild))").foregroundStyle(.secondary) }
                 HStack { Text("最新版本"); Spacer(); Text(status).foregroundStyle(releaseURL == nil ? .secondary : .red) }
             }
             if !notes.isEmpty {
-                Section { Text(notes) }
+                Text(notes).foregroundStyle(.secondary)
             }
             Group {
                 Button {
@@ -38,6 +39,8 @@ struct UpdateCheckView: View {
                 Text("显示更新弹窗、角标和「发现新版本」。")
                     .font(.footnote).foregroundStyle(.secondary)
             }
+            }
+            .padding()
         }
         .navigationTitle("检查更新")
         .navigationBarTitleDisplayMode(.inline)
