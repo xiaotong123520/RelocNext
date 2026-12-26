@@ -18,7 +18,7 @@ struct TicketFeedbackView: View {
     }
 
     var body: some View {
-        Group {
+        VStack {
                 if tickets.isEmpty {
                     VStack(spacing: 16) {
                         Image(systemName: "envelope.open")
@@ -135,12 +135,14 @@ struct TicketReply: Codable, Identifiable {
     var id: String { time + reply }
     var reply: String
     var time: String
+    var who: String?
 }
 
 struct TicketDetailView: View {
     let ticket: Ticket
     @State private var replies: [TicketReply] = []
     @State private var loaded = false
+    @State private var draft = ""
 
     var body: some View {
         ScrollView {
@@ -169,6 +171,22 @@ struct TicketDetailView: View {
                         .background(Color.blue.opacity(0.08))
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                     }
+                }
+                HStack {
+                    TextField("回复作者…", text: $draft)
+                        .textFieldStyle(.roundedBorder)
+                    Button("发送") {
+                        Task {
+                            var req = URLRequest(url: URL(string: "https://xn--1lqq7iexp1vp.com/dy/ticket/user-reply")!)
+                            req.httpMethod = "POST"
+                            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                            req.httpBody = try? JSONSerialization.data(withJSONObject: ["id": ticket.id.uuidString, "reply": draft])
+                            _ = try? await URLSession.shared.data(for: req)
+                            draft = ""
+                            await loadReplies()
+                        }
+                    }
+                    .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
             .padding()
