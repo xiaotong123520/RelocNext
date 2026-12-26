@@ -10,7 +10,7 @@ struct UpdateCheckView: View {
     @State private var checking = false
 
     var body: some View {
-        List {
+        Form {
             Section(header: Text("版本")) {
                 HStack { Text("当前版本"); Spacer(); Text("\(UpdateChecker.currentVersion) (\(UpdateChecker.currentBuild))").foregroundStyle(.secondary) }
                 HStack { Text("最新版本"); Spacer(); Text(status).foregroundStyle(releaseURL == nil ? .secondary : .red) }
