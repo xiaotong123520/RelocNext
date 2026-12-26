@@ -80,3 +80,5 @@ struct UpdateCheckView: View {
         }
     }
 }
+
+// build
