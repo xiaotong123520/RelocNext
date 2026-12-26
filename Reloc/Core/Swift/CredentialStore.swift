@@ -763,17 +763,34 @@ public final class CredentialStore {
 
     public func loadBundledMFiSigner() -> RLMFiSigner? {
         let bundle = Bundle.main
-        guard let certURL = bundle.url(forResource: "certificate", withExtension: "p7b", subdirectory: "MFi")
-                ?? bundle.url(forResource: "certificate", withExtension: "p7b"),
-              let keyURL = bundle.url(forResource: "identity", withExtension: "pk8", subdirectory: "MFi")
-                ?? bundle.url(forResource: "identity", withExtension: "pk8"),
+        let certCandidates: [URL?] = [
+            bundle.url(forResource: "certificate", withExtension: "p7b", subdirectory: "MFi"),
+            bundle.url(forResource: "certificate", withExtension: "p7b"),
+            bundle.resourceURL?.appendingPathComponent("MFi/certificate.p7b"),
+            Bundle.main.bundleURL.appendingPathComponent("MFi/certificate.p7b"),
+        ]
+        let keyCandidates: [URL?] = [
+            bundle.url(forResource: "identity", withExtension: "pk8", subdirectory: "MFi"),
+            bundle.url(forResource: "identity", withExtension: "pk8"),
+            bundle.resourceURL?.appendingPathComponent("MFi/identity.pk8"),
+            Bundle.main.bundleURL.appendingPathComponent("MFi/identity.pk8"),
+        ]
+        guard let certURL = certCandidates.compactMap({ $0 }).first(where: { FileManager.default.fileExists(atPath: $0.path) }),
+              let keyURL = keyCandidates.compactMap({ $0 }).first(where: { FileManager.default.fileExists(atPath: $0.path) }),
               let certData = try? Data(contentsOf: certURL),
-              let keyData = try? Data(contentsOf: keyURL) else {
+              let keyData = try? Data(contentsOf: keyURL),
+              certData.count >= 32, keyData.count >= 32 else {
             return nil
         }
         return try? RLMFiSigner(certificateData: certData, privateKeyData: keyData)
     }
+
+    /// True when either Keychain-imported or bundled credentials can build a signer.
+    public var hasUsableMFiCredentials: Bool {
+        loadMFiSigner() != nil
+    }
 }
+
 
 // MARK: - Reloc Favorites & Routes Backup Archive (JSON)
 
