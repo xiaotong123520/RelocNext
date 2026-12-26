@@ -70,7 +70,7 @@ struct UpdateCheckView: View {
                 notes = latest.name
                 releaseURL = latest.htmlURL
                 if promptEnabled { showPopup = true }
-            case .noRelease:
+            case .noRelease(_):
                 status = "暂无发布"
             case .failed(let detail):
                 status = "检查失败"
