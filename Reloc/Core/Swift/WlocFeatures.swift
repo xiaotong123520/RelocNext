@@ -24,6 +24,8 @@ public enum RunningLoopShape: String, CaseIterable, Identifiable, Sendable {
     case circle
     case oval
     case roundedRectangle
+    case stadium
+    case figureEight
 
     public var id: String { rawValue }
 
@@ -32,6 +34,8 @@ public enum RunningLoopShape: String, CaseIterable, Identifiable, Sendable {
         case .circle: return "圆形环线"
         case .oval: return "椭圆环线"
         case .roundedRectangle: return "圆角矩形环线"
+        case .stadium: return "操场跑道"
+        case .figureEight: return "8 字环线"
         }
     }
 
@@ -40,6 +44,8 @@ public enum RunningLoopShape: String, CaseIterable, Identifiable, Sendable {
         case .circle: return "circle.dashed"
         case .oval: return "oval.portrait"
         case .roundedRectangle: return "rectangle.roundedtop"
+        case .stadium: return "sportscourt"
+        case .figureEight: return "infinity"
         }
     }
 }
@@ -59,17 +65,21 @@ public enum RunningLoopGenerator {
         let unit: [(x: Double, y: Double)]
         switch shape {
         case .circle:
-            unit = (0..<72).map { i in
-                let a = Double(i) / 72 * 2 * .pi
+            unit = (0..<96).map { i in
+                let a = Double(i) / 96 * 2 * .pi
                 return (cos(a), sin(a))
             }
         case .oval:
-            unit = (0..<72).map { i in
-                let a = Double(i) / 72 * 2 * .pi
+            unit = (0..<96).map { i in
+                let a = Double(i) / 96 * 2 * .pi
                 return (cos(a) * 1.6, sin(a))
             }
         case .roundedRectangle:
             unit = roundedRectangleUnitPoints()
+        case .stadium:
+            unit = stadiumUnitPoints()
+        case .figureEight:
+            unit = figureEightUnitPoints()
         }
         let perimeter = unitPerimeter(unit)
         guard perimeter > 0 else { return [] }
@@ -142,6 +152,39 @@ public enum RunningLoopGenerator {
         return pts
     }
 
+
+    private static func stadiumUnitPoints() -> [(x: Double, y: Double)] {
+        // Capsule / athletics track: two straights + semicircle ends.
+        let straight = 1.2
+        let r = 0.55
+        var pts: [(x: Double, y: Double)] = []
+        // right semicircle
+        for i in 0..<24 {
+            let a = -Double.pi / 2 + Double(i) / 24 * .pi
+            pts.append((straight / 2 + r * cos(a), r * sin(a)))
+        }
+        // left semicircle
+        for i in 0..<24 {
+            let a = Double.pi / 2 + Double(i) / 24 * .pi
+            pts.append((-straight / 2 + r * cos(a), r * sin(a)))
+        }
+        return pts
+    }
+
+    private static func figureEightUnitPoints() -> [(x: Double, y: Double)] {
+        // Lemniscate of Bernoulli approximated in unit space.
+        var pts: [(x: Double, y: Double)] = []
+        for i in 0..<120 {
+            let t = Double(i) / 120 * 2 * .pi
+            let s = sin(t)
+            let denom = 1 + s * s
+            let x = cos(t) / denom
+            let y = sin(t) * cos(t) / denom
+            pts.append((x * 1.8, y * 1.8))
+        }
+        return pts
+    }
+
     private static func unitPerimeter(_ unit: [(x: Double, y: Double)]) -> Double {
         guard unit.count > 1 else { return 0 }
         var total = 0.0
@@ -193,7 +236,8 @@ extension RelocViewModel {
         lapDistanceMeters: Double,
         shape: RunningLoopShape,
         paceSecondsPerKm: Double,
-        laps: Int
+        laps: Int,
+        rotationDegrees: Double = 0
     ) -> SavedRoute? {
         let center = RoutePoint(
             latitude: targetLocation.latitude,
@@ -206,7 +250,8 @@ extension RelocViewModel {
             lapDistanceMeters: lapDistanceMeters,
             shape: shape,
             paceSecondsPerKm: paceSecondsPerKm,
-            laps: laps
+            laps: laps,
+            rotationDegrees: rotationDegrees
         ) else { return nil }
         savedRoutes.insert(route, at: 0)
         activeSavedRouteID = route.id
