@@ -291,14 +291,28 @@ public enum LocationRouteMode: String, CaseIterable, Identifiable, Sendable {
 public struct WlocDiagnosticsSummary: Sendable {
     public var routeMode: LocationRouteMode
     public var hasImportedCredentials: Bool
+    public var hasBundledCredentials: Bool
+    public var signerReady: Bool
     public var savedRouteCount: Int
     public var favoriteCount: Int
 
     public var lines: [String] {
-        [
+        let credLine: String
+        if hasImportedCredentials {
+            credLine = "MFi 凭据：已导入（钥匙串）"
+        } else if hasBundledCredentials {
+            credLine = "MFi 凭据：包内已嵌入（可直接注入）"
+        } else {
+            credLine = "MFi 凭据：缺失，请在设置中导入 certificate.p7b + identity.pk8"
+        }
+        let injectLine = signerReady
+            ? "注入引擎：就绪（跑步环线 / 定点 / 摇杆可用）"
+            : "注入引擎：未就绪（凭证无法构造成功）"
+        return [
             "定位路线：\(routeMode.title)",
             routeMode.detail,
-            hasImportedCredentials ? "MFi 凭据：已导入（钥匙串）" : "MFi 凭据：未导入，注入不会生效",
+            credLine,
+            injectLine,
             "已保存路线 \(savedRouteCount) 条 · 收藏 \(favoriteCount) 个"
         ]
     }
@@ -309,6 +323,8 @@ extension RelocViewModel {
         WlocDiagnosticsSummary(
             routeMode: .virtualAccessory,
             hasImportedCredentials: hasImportedMFiCredentials,
+            hasBundledCredentials: hasBundledMFiCredentials,
+            signerReady: hasMFiCredentials,
             savedRouteCount: savedRoutes.count,
             favoriteCount: favorites.count
         )
