@@ -5,6 +5,7 @@ import UIKit
 struct AntiSnapbackRulesSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selectedFormat: ProxyRuleFormat = .surge
+    @State private var selectedTier: ProxyRuleFormat.SnapbackRuleTier = .safe
     @State private var copiedToast = false
     @State private var sharedFileItem: SharedFileItem?
     @State private var exportError: String?
@@ -33,7 +34,18 @@ struct AntiSnapbackRulesSheet: View {
                         }
                     }
 
-                    Text(selectedFormat.content)
+                    Picker("规则强度", selection: $selectedTier) {
+                        ForEach(ProxyRuleFormat.SnapbackRuleTier.allCases) { tier in
+                            Text(tier.title).tag(tier)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    Text(selectedTier.subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Text(selectedFormat.content(tier: selectedTier))
                         .font(.system(.caption, design: .monospaced))
                         .foregroundStyle(.primary)
                         .textSelection(.enabled)
@@ -44,7 +56,7 @@ struct AntiSnapbackRulesSheet: View {
 
                 Section {
                     Button {
-                        UIPasteboard.general.string = selectedFormat.content
+                        UIPasteboard.general.string = selectedFormat.content(tier: selectedTier)
                         RelocTheme.hapticSuccess()
                         copiedToast = true
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
@@ -68,7 +80,7 @@ struct AntiSnapbackRulesSheet: View {
                     Button {
                         RelocTheme.hapticLight()
                         do {
-                            let url = try selectedFormat.writeTemporaryFile()
+                            let url = try selectedFormat.writeTemporaryFile(tier: selectedTier)
                             sharedFileItem = SharedFileItem(url: url)
                         } catch {
                             exportError = error.localizedDescription
