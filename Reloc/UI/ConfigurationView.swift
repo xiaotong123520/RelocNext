@@ -535,6 +535,16 @@ struct ConfigurationView: View {
                         }
                     }.tint(.primary)
                     NavigationLink {
+                        UpdateCheckView()
+                    } label: {
+                        HStack(spacing: 10) {
+                            Label { Text("检查更新") } icon: {
+                                SettingsIconBadge(systemName: "arrow.down.circle.fill", color: .red)
+                            }
+                            Spacer()
+                        }
+                    }
+                    NavigationLink {
                         TicketFeedbackView()
                     } label: {
                         HStack(spacing: 10) {
