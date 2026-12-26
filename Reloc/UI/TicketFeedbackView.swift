@@ -10,7 +10,6 @@ struct Ticket: Codable, Identifiable {
 }
 
 struct TicketFeedbackView: View {
-    @Environment(\.dismiss) private var dismiss
     @AppStorage("tickets") private var ticketsData = Data()
     @State private var showingForm = false
 
@@ -19,8 +18,7 @@ struct TicketFeedbackView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Group {
+        Group {
                 if tickets.isEmpty {
                     VStack(spacing: 16) {
                         Image(systemName: "envelope.open")
@@ -58,9 +56,6 @@ struct TicketFeedbackView: View {
             .navigationTitle("工单反馈")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
-                }
                 ToolbarItem(placement: .primaryAction) {
                     Button {
                         showingForm = true
@@ -83,7 +78,6 @@ struct TicketFeedbackView: View {
                     }
                 }
             }
-        }
     }
 }
 
