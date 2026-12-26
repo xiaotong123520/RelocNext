@@ -13,6 +13,11 @@
     <a href="#系统兼容性"><img src="https://img.shields.io/badge/Platform-iOS%20%7C%20iPadOS%2016.0%E2%80%9327.3.1-0A84FF?style=flat-square" height="20" /></a>
     <a href="#从源码构建"><img src="https://img.shields.io/badge/Stack-Swift%20%7C%20ObjC-F05138?style=flat-square" height="20" /></a>
     <a href="#免责声明与许可证"><img src="https://img.shields.io/badge/License-AGPL--3.0-red?style=flat-square" height="20" /></a>
+    <a href="https://github.com/xiaotong123520/RelocNext/releases"><img src="https://img.shields.io/github/v/release/xiaotong123520/RelocNext?style=flat-square" height="20" /></a>
+    <a href="https://github.com/xiaotong123520/RelocNext/actions"><img src="https://img.shields.io/github/actions/workflow/status/xiaotong123520/RelocNext/build-ipa.yml?style=flat-square" height="20" /></a>
+    <a href="https://github.com/xiaotong123520/RelocNext/stargazers"><img src="https://img.shields.io/github/stars/xiaotong123520/RelocNext?style=flat-square" height="20" /></a>
+    <a href="https://github.com/xiaotong123520/RelocNext/releases"><img src="https://img.shields.io/github/downloads/xiaotong123520/RelocNext/total?style=flat-square" height="20" /></a>
+    <a href="https://github.com/xiaotong123520/RelocNext/commits/main"><img src="https://img.shields.io/github/last-commit/xiaotong123520/RelocNext?style=flat-square" height="20" /></a>
   </p>
 </div>
 
