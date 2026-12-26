@@ -10,15 +10,15 @@ struct UpdateCheckView: View {
     @State private var checking = false
 
     var body: some View {
-        Form {
-            Section {
+        ScrollView { VStack(spacing: 16) {
+            Group {
                 HStack { Text("当前版本"); Spacer(); Text("\(UpdateChecker.currentVersion) (\(UpdateChecker.currentBuild))").foregroundStyle(.secondary) }
                 HStack { Text("最新版本"); Spacer(); Text(status).foregroundStyle(releaseURL == nil ? .secondary : .red) }
             }
             if !notes.isEmpty {
                 Section { Text(notes) }
             }
-            Section {
+            Group {
                 Button {
                     check()
                 } label: {
@@ -33,7 +33,7 @@ struct UpdateCheckView: View {
                         .tint(.red)
                 }
             }
-            Section {
+            Group {
                 Toggle("显示更新弹窗", isOn: $promptEnabled)
                 Text("显示更新弹窗、角标和「发现新版本」。")
                     .font(.footnote).foregroundStyle(.secondary)
