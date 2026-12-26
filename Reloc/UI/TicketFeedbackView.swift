@@ -192,3 +192,5 @@ struct TicketDetailView: View {
         loaded = true
     }
 }
+
+// rebuild
