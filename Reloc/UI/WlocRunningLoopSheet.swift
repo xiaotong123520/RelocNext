@@ -45,6 +45,13 @@ struct WlocRunningLoopSheet: View {
                         Slider(value: $paceSecondsPerKm, in: 240...600, step: 5)
                     }
                     Stepper("圈数 \(laps)", value: $laps, in: 1...50)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(String(format: "旋转 %.0f°", rotationDegrees))
+                            .monospacedDigit()
+                        Slider(value: $rotationDegrees, in: 0...360, step: 5)
+                    }
+                    Toggle("反向绕行", isOn: $reverseDirection)
+
                 } header: {
                     Text("距离与配速")
                 } footer: {
@@ -80,12 +87,14 @@ struct WlocRunningLoopSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("生成并保存") {
                         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                        let rot = reverseDirection ? (rotationDegrees + 180).truncatingRemainder(dividingBy: 360) : rotationDegrees
                         if let route = viewModel.addRunningLoopRoute(
                             name: trimmed.isEmpty ? "跑步环线" : trimmed,
                             lapDistanceMeters: estimatedLapMeters,
                             shape: shape,
                             paceSecondsPerKm: paceSecondsPerKm,
-                            laps: laps
+                            laps: laps,
+                            rotationDegrees: rot
                         ) {
                             savedMessage = "已保存「\(route.name)」，到路线列表启动"
                         } else {
