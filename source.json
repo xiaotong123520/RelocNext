@@ -18,7 +18,7 @@
       "tintColor": "#0A84FF",
       "versions": [
         {
-          "buildVersion": "14",
+          "buildVersion": "15",
           "date": "2026-12-25T00:00:00Z",
           "downloadURL": "https://github.com/xiaotong123520/RelocNext/releases/latest/download/Reloc-unsigned.ipa",
           "localizedDescription": "Merges Reukix/Reloc + copymuse/iReloc features: high-authority NMEA, smooth stationary drift, no-void soft reconnect, WhenInUse background guard, BD-09 + smart paste, search history, ireloc://relocnext:// schemes, iOS 27.4 incompatibility notice. Requires imported MFi-v3 credentials.",

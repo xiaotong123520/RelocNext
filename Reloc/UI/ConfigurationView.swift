@@ -519,6 +519,22 @@ struct ConfigurationView: View {
                         Text("Tong · 微信 CintaLt").foregroundStyle(.secondary)
                     }
                     Button {
+                        RelocTheme.hapticLight()
+                        if let url = URL(string: "https://xn--1lqq7iexp1vp.com/donate/") {
+                            openURL(url)
+                        }
+                    } label: {
+                        HStack(spacing: 10) {
+                            Label { Text("作者赞赏页") } icon: {
+                                SettingsIconBadge(systemName: "heart.fill", color: .pink)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.forward")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
+                    }.tint(.primary)
+                    Button {
                         let t = viewModel.targetLocation
                         UIPasteboard.general.string = String(format: "%.6f, %.6f", t.latitude, t.longitude)
                         copiedCoordinate = true
