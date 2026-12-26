@@ -31,6 +31,16 @@
 
 ---
 
+## 本仓库新增（2026-12-26）
+
+- **工单反馈**：设置页新增「工单反馈」，可提交问题反馈 / 功能建议 / 其他，本地保存记录，并打开预填的 GitHub Issue 提交。
+- **检查更新**：设置页新增「检查更新」，显示当前版本与最新版本、更新内容，支持更新弹窗开关与立即更新跳转。
+- **CatLoc**：仓库内新增 `CatLoc/`（AGPL-3.0），含虚拟定位与 WLOC MitM 模式，Bundle ID 为 `dev.relocnext.ios`；外设模式需自备合法 MFi 凭据。
+- **MLoc**：仓库内新增 `MLoc/`，gs-loc MitM 本机定位模拟，无需 MFi 与根证书；签名需 Network Extension 权限。
+- **注意**：CatLoc / MLoc 与 Reloc 同 Bundle ID 时安装会互相覆盖，请按需选择主线包。防回弹规则与 MitM 模式不要同时开启。
+
+---
+
 ## 简介
 
 **Reloc** 是一款运行在 iPhone 与 iPad 本机的外设级定位模拟应用。应用直接通过系统 `CoreAccessories` 在本机创建虚拟外设连接与 iAP2 端点，完成 iAP2 链路同步、MFi-v3 鉴权及 NMEA-0183（`$GPGGA` / `$GPRMC`）报文流式下发，使系统以标准外设 GPS 身份接收实时坐标。
