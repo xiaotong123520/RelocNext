@@ -281,8 +281,8 @@ public struct NMEATelemetrySynthesizer: Sendable {
     public static let longJumpThresholdMeters: Double = 15_000.0
 
     public init() {
-        self.satellites = Int.random(in: 10...12)
-        self.hdop = 0.5
+        self.satellites = Int.random(in: 11...12)
+        self.hdop = 0.4
         self.geoidJitterMeters = 0.0
         self.trackedCourseDegrees = Double.random(in: 1.0...359.0)
         self.ticksUntilSatelliteStep = Int.random(in: 10...22)
