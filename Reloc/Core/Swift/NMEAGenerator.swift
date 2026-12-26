@@ -358,8 +358,8 @@ public struct NMEATelemetrySynthesizer: Sendable {
             effectiveHdop = ((2.2 - 1.5 * eased) * 10.0).rounded() / 10.0
             if progress >= 1.0 {
                 warmupStartedAt = nil
-                satellites = 11
-                hdop = 0.7
+                satellites = 12
+                hdop = 0.4
             }
         } else if confirmed {
             ticksUntilSatelliteStep -= 1
@@ -372,7 +372,7 @@ public struct NMEATelemetrySynthesizer: Sendable {
                 } else {
                     delta = Bool.random() ? 1 : -1
                 }
-                satellites = min(12, max(10, satellites + delta))
+                satellites = min(12, max(11, satellites + delta))
                 ticksUntilSatelliteStep = Int.random(in: 12...28)
             }
 
