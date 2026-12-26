@@ -10,8 +10,8 @@ struct UpdateCheckView: View {
     @State private var checking = false
 
     var body: some View {
-        Form {
-            Section {
+        List {
+            Section("版本") {
                 LabeledContent("当前版本", value: "\(UpdateChecker.currentVersion) (\(UpdateChecker.currentBuild))")
                 LabeledContent("最新版本") {
                     Text(status).foregroundStyle(releaseURL == nil ? .secondary : .red)
@@ -20,7 +20,7 @@ struct UpdateCheckView: View {
             if !notes.isEmpty {
                 Section("更新内容") { Text(notes) }
             }
-            Section {
+            Section("操作") {
                 Button {
                     check()
                 } label: {
