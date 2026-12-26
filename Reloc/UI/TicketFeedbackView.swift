@@ -42,11 +42,15 @@ struct TicketFeedbackView: View {
                     .padding(24)
                 } else {
                     List(tickets) { ticket in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(ticket.title).font(.headline)
-                            Text("\(ticket.category) · \(ticket.createdAt.formatted(date: .abbreviated, time: .shortened))")
-                                .font(.caption).foregroundStyle(.secondary)
-                            Text(ticket.detail).font(.subheadline).lineLimit(3)
+                        NavigationLink {
+                            TicketDetailView(ticket: ticket)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(ticket.title).font(.headline)
+                                Text("\(ticket.category) · \(ticket.createdAt.formatted(date: .abbreviated, time: .shortened))")
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Text(ticket.detail).font(.subheadline).lineLimit(3)
+                            }
                         }
                     }
                 }
@@ -130,5 +134,67 @@ struct TicketFormView: View {
                 }
             }
         }
+    }
+}
+
+struct TicketReply: Codable, Identifiable {
+    var id: String { time + reply }
+    var reply: String
+    var time: String
+}
+
+struct TicketDetailView: View {
+    let ticket: Ticket
+    @State private var replies: [TicketReply] = []
+    @State private var loaded = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(ticket.title).font(.title3.bold())
+                Text("\(ticket.category) · \(ticket.createdAt.formatted(date: .abbreviated, time: .shortened))")
+                    .font(.caption).foregroundStyle(.secondary)
+                Text(ticket.detail)
+                if !ticket.contact.isEmpty {
+                    Text("联系方式：\(ticket.contact)")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                Divider()
+                Text("作者回复").font(.headline)
+                if replies.isEmpty {
+                    Text(loaded ? "作者还没有回复。" : "加载中…")
+                        .foregroundStyle(.secondary)
+                } else {
+                    ForEach(replies) { r in
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(r.reply)
+                            Text(r.time).font(.caption).foregroundStyle(.secondary)
+                        }
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.blue.opacity(0.08))
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                    }
+                }
+            }
+            .padding()
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .navigationTitle("工单详情")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { await loadReplies() }
+        .refreshable { await loadReplies() }
+    }
+
+    private func loadReplies() async {
+        struct Resp: Codable { struct DataBox: Codable { var replies: [TicketReply] }; var data: DataBox }
+        var comps = URLComponents(string: "https://xn--1lqq7iexp1vp.com/dy/ticket/replies")!
+        comps.queryItems = [URLQueryItem(name: "id", value: ticket.id.uuidString)]
+        if let url = comps.url,
+           let (data, _) = try? await URLSession.shared.data(from: url),
+           let resp = try? JSONDecoder().decode(Resp.self, from: data) {
+            replies = resp.data.replies
+        }
+        loaded = true
     }
 }
