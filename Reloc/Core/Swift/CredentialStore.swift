@@ -131,50 +131,101 @@ public enum ProxyRuleFormat: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Generates safe anti-snapback rules blocking only `gs-loc.apple.com` and `gs-loc-cn.apple.com`
-    /// while preserving `ls.apple.com` so MapKit, search, and road routing remain intact.
-    public var content: String {
+    /// Anti-snapback rule text. Prefer `content(tier:)` for Safe vs Enhanced.
+    public var content: String { content(tier: .safe) }
+
+    public enum SnapbackRuleTier: String, CaseIterable, Identifiable, Sendable {
+        case safe
+        case enhanced
+
+        public var id: String { rawValue }
+
+        public var title: String {
+            switch self {
+            case .safe: return "安全（仅 gs-loc）"
+            case .enhanced: return "增强（远距离推荐）"
+            }
+        }
+
+        public var subtitle: String {
+            switch self {
+            case .safe: return "只拦截 Wi‑Fi/基站校验域名，保留地图与搜索"
+            case .enhanced: return "额外拦截常见位置辅助域名；地图异常时请切回安全档"
+            }
+        }
+    }
+
+    public func content(tier: SnapbackRuleTier) -> String {
+        let hostsSafe = [
+            "gs-loc.apple.com",
+            "gs-loc-cn.apple.com",
+        ]
+        // Enhanced: common LS SSL hosts used by Wi‑Fi location pipelines.
+        // Still avoids bare ls.apple.com / configuration.apple.com to limit Maps breakage.
+        let hostsEnhanced = hostsSafe + [
+            "gspe1-ssl.ls.apple.com",
+            "gsp10-ssl.ls.apple.com",
+            "gsp11-ssl.ls.apple.com",
+            "gsp12-ssl.ls.apple.com",
+            "gsp13-ssl.ls.apple.com",
+            "gsp19-ssl.ls.apple.com",
+            "gsp30-ssl.ls.apple.com",
+            "gsp35-ssl.ls.apple.com",
+            "gsp36-ssl.ls.apple.com",
+            "gsp57-ssl.ls.apple.com",
+            "gsp64-ssl.ls.apple.com",
+            "gsp70-ssl.ls.apple.com",
+            "gsp76-ssl.ls.apple.com",
+            "gsp85-ssl.ls.apple.com",
+        ]
+        let hosts = (tier == .enhanced) ? hostsEnhanced : hostsSafe
+        let tierTag = (tier == .enhanced) ? "Enhanced" : "Safe"
         switch self {
         case .surge, .shadowrocket:
+            let rules = hosts.map { "DOMAIN,\($0),REJECT" }.joined(separator: "\n")
             return """
-            #!name=Reloc Anti-Snapback
-            #!desc=Block Apple Wi-Fi/Cell location verification domains (gs-loc) to stabilize long-distance virtual GPS without breaking Apple Maps.
+            #!name=Reloc Anti-Snapback (\(tierTag))
+            #!desc=Reloc \(tierTag) anti-snapback for long-distance virtual GPS. Safe keeps Maps; Enhanced blocks more LS SSL hosts.
 
             [Rule]
-            DOMAIN,gs-loc.apple.com,REJECT
-            DOMAIN,gs-loc-cn.apple.com,REJECT
+            \(rules)
+            DOMAIN-KEYWORD,gs-loc,REJECT
             """
         case .loon:
+            let rules = hosts.map { "DOMAIN,\($0),REJECT" }.joined(separator: "\n")
             return """
-            #!name=Reloc Anti-Snapback
-            #!desc=Block Apple Wi-Fi/Cell location verification domains (gs-loc) to stabilize long-distance virtual GPS without breaking Apple Maps.
+            #!name=Reloc Anti-Snapback (\(tierTag))
+            #!desc=Reloc \(tierTag) anti-snapback for long-distance virtual GPS.
 
             [Rule]
-            DOMAIN,gs-loc.apple.com,REJECT
-            DOMAIN,gs-loc-cn.apple.com,REJECT
+            \(rules)
+            DOMAIN-KEYWORD,gs-loc,REJECT
             """
         case .clash:
+            let rules = hosts.map { "- DOMAIN,\($0),REJECT" }.joined(separator: "\n")
             return """
-            # Reloc Anti-Snapback (Safe Subset - preserves Apple Maps)
-            # Clash / Stash / Mihomo rules:
-            - DOMAIN,gs-loc.apple.com,REJECT
-            - DOMAIN,gs-loc-cn.apple.com,REJECT
+            # Reloc Anti-Snapback (\(tierTag))
+            # Clash / Stash / Mihomo — paste under rules:
+            \(rules)
+            - DOMAIN-KEYWORD,gs-loc,REJECT
             """
         case .quantumultX:
+            let rules = hosts.map { "host, \($0), reject" }.joined(separator: "\n")
             return """
-            # Reloc Anti-Snapback (Safe Subset - preserves Apple Maps)
+            # Reloc Anti-Snapback (\(tierTag))
             # Quantumult X [filter_local]:
-            host, gs-loc.apple.com, reject
-            host, gs-loc-cn.apple.com, reject
+            \(rules)
+            host-keyword, gs-loc, reject
             """
         }
     }
 
-    public func writeTemporaryFile() throws -> URL {
+    public func writeTemporaryFile(tier: SnapbackRuleTier = .safe) throws -> URL {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("RelocProxyRules", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent("Reloc_AntiSnapback.\(fileExtension)")
-        try Data(content.utf8).write(to: url, options: .atomic)
+        let tag = tier == .enhanced ? "Enhanced" : "Safe"
+        let url = dir.appendingPathComponent("Reloc_AntiSnapback_\(tag).\(fileExtension)")
+        try Data(content(tier: tier).utf8).write(to: url, options: .atomic)
         return url
     }
 }
