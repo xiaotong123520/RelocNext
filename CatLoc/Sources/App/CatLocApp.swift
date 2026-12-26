@@ -87,7 +87,7 @@ struct CatLocRoot: View {
     @State private var importedGPX: URL?
 
     private enum Sheet: String, Identifiable {
-        case projectNotice, settings, places, coordinates
+        case projectNotice, settings, places, coordinates, tickets
         var id: Self { self }
     }
 
@@ -226,6 +226,17 @@ struct CatLocRoot: View {
                 .buttonStyle(.plain)
 
                 Button {
+                    sheet = .tickets
+                } label: {
+                    Label("工单", systemImage: "envelope")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .background(.quaternary, in: Capsule())
+                }
+                .buttonStyle(.plain)
+
+                Button {
                     sheet = .settings
                 } label: {
                     Label("设置", systemImage: "gearshape.fill")
@@ -266,6 +277,8 @@ struct CatLocRoot: View {
                 routeToLoad = route
                 sheet = nil
             })
+        case .tickets:
+            TicketFeedbackView()
         case .coordinates:
             CoordinatesSheet(mode: mode, initial: selection.map {
                 TargetLocation(latitude: $0.latitude, longitude: $0.longitude, altitude: $0.altitude ?? 10)
