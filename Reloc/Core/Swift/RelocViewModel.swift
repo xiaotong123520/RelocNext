@@ -3088,7 +3088,7 @@ public final class RelocViewModel: ObservableObject {
             self.locationRefreshRetryCount += 1
             self.locationRefreshSawDisabled = false
             self.needsLocationServiceRefresh = true
-            let nextSecs = min(30, max(self.effectiveRefreshCountdownSeconds, 25))
+            let nextSecs = min(18, max(self.effectiveRefreshCountdownSeconds, 15))
             LocationRefreshPresenter.shared.updateLocationRefresh(
                 step: 1,
                 headline: L10n.tr("pip.step3.retry_longer.headline"),
@@ -3119,7 +3119,7 @@ public final class RelocViewModel: ObservableObject {
         postRefreshRecoveryTask = nil
         keepAlive.beginTransientBackgroundBridge(reason: "Reloc.LocationRefreshCountdown")
         let baseCountdown = effectiveRefreshCountdownSeconds
-        let rawCountdown = locationRefreshRetryCount > 0 ? max(baseCountdown, 25) : baseCountdown
+        let rawCountdown = baseCountdown
         let countdownTotal = max(5, min(30, rawCountdown))
         refreshCountdownTask = Task { @MainActor [weak self] in
             for remaining in stride(from: countdownTotal, through: 1, by: -1) {
