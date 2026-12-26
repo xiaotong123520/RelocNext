@@ -11,14 +11,14 @@ struct UpdateCheckView: View {
 
     var body: some View {
         List {
-            Section {
+            Section(header: Text("版本")) {
                 HStack { Text("当前版本"); Spacer(); Text("\(UpdateChecker.currentVersion) (\(UpdateChecker.currentBuild))").foregroundStyle(.secondary) }
                 HStack { Text("最新版本"); Spacer(); Text(status).foregroundStyle(releaseURL == nil ? .secondary : .red) }
             }
             if !notes.isEmpty {
-                Section("更新内容") { Text(notes) }
+                Section(header: Text("更新内容")) { Text(notes) }
             }
-            Section {
+            Section(header: Text("操作")) {
                 Button {
                     check()
                 } label: {
@@ -33,7 +33,7 @@ struct UpdateCheckView: View {
                         .tint(.red)
                 }
             }
-            Section("更新提示") {
+            Section(header: Text("更新提示")) {
                 Toggle("显示更新弹窗", isOn: $promptEnabled)
                 Text("显示更新弹窗、角标和「发现新版本」。")
                     .font(.footnote).foregroundStyle(.secondary)
